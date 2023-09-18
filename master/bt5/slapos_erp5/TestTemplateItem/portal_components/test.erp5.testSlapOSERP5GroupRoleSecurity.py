@@ -173,7 +173,7 @@ class TestZZZSlapOSManageSecurityUidAmount(TestSlapOSGroupRoleSecurityMixin):
     # I kept the value lower them 19, so this would fail if Roles end up
     # missconfigured.
     security_uid_amount = len(self.manage_security_uid_list[0][""])
-    self.assertTrue(security_uid_amount < 19, 'Expected: %s < 19' % (value1,))
+    self.assertTrue(security_uid_amount < 19, 'Expected: %s < 19' % (security_uid_amount,))
 
     self.tic()
     self.assertMissingSecurityUid()

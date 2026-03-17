@@ -36,6 +36,7 @@ from DateTime import DateTime
 
 
 class TestSlapOSOpenInternalOrderCreationAlarm(SlapOSTestCaseMixin):
+  require_certificate = 1
 
   #################################################################
   # slapos_subscription_request_create_from_orphaned_item

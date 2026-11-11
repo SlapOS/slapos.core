@@ -232,3 +232,21 @@ class TestBase_getSecurityCategoryAsShadowUser(TestSlapOSCoreMixin):
 
   def test_getSecurityCategoryAsShadowUser_workgroupDestination(self):
     return self._test_destination(self.createWorkgroup())
+
+
+class TestBase_hasValidProject(TestSlapOSCoreMixin):
+  def test(self):
+    project = self.addProject()
+    support_request = self.portal.support_request_module.newContent(
+      portal_type='Support Request',
+      destination_project_value=project)
+
+    self.assertTrue(
+      support_request.Base_hasValidProject('destination_project'))
+    self.assertFalse(
+      support_request.Base_hasValidProject('source_project'))
+
+    project.invalidate()
+
+    self.assertFalse(
+      support_request.Base_hasValidProject('destination_project'))

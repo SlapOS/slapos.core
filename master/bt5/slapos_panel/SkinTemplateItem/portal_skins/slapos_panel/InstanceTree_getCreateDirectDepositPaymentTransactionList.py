@@ -22,7 +22,15 @@ if subscription_request is None:
   # Include temp object on the outstanting total price
   price = subscription_request.getPrice(None)
   if price is not None and price != 0:
-    balance = entity.Entity_getDepositBalanceAmount([subscription_request])
+    entity_relative_url = subscription_request.getDestinationSection()
+    with portal.ERP5Site_createShadowUserContextManager():
+      # Destination Section can be one organisation, so shadow is required
+      # Shadow has no access to freshly created or temp subscription requests
+      entity_uid = portal.restrictedTraverse(entity_relative_url).getUid()
+    balance = entity.Entity_getDepositBalanceAmount(
+      [subscription_request],
+      entity_uid=entity_uid
+    )
     if balance > price:
       return payment_list
 elif subscription_request.getSimulationState() != 'submitted':
@@ -30,13 +38,16 @@ elif subscription_request.getSimulationState() != 'submitted':
   return payment_list
 
 currency_uid = subscription_request.getPriceCurrencyUid()
+section_relative_url = subscription_request.getDestinationSection()
 section_section_relative_url = subscription_request.getSourceSection()
 with portal.ERP5Site_createShadowUserContextManager():
+  section_uid = portal.restrictedTraverse(section_relative_url).getUid()
   section_section_uid = portal.restrictedTraverse(section_section_relative_url).getUid()
 
 outstanding_amount_list = entity.Entity_getOutstandingDepositAmountList(
   ledger_uid=subscription_request.getLedgerUid(),
   source_section_uid=section_section_uid,
+  entity_uid=section_uid,
   resource_uid=currency_uid)
 
 assert len(outstanding_amount_list) in [0, 1]

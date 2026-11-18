@@ -3,17 +3,14 @@ from Products.ZSQLCatalog.SQLCatalog import SimpleQuery, NegatedQuery
 portal = context.getPortalObject()
 web_site = context.getWebSiteValue()
 assert web_site is not None
+instance_tree = context
 
 # This script will be used to generate the payment
 # compatible with external providers
-person = portal.portal_membership.getAuthenticatedMember().getUserValue()
-
-# Use proper acquisiton to generate the payment transaction
-person = web_site.restrictedTraverse(person.getRelativeUrl())
 
 subscription_request = portal.portal_catalog.getResultValue(
   portal_type='Subscription Request',
-  aggregate__uid=context.getUid(),
+  aggregate__uid=instance_tree.getUid(),
   simulation_state=NegatedQuery(SimpleQuery(simulation_state='cancelled')),
 )
 
@@ -60,13 +57,17 @@ if subscription_request.isTempObject():
     'causality': subscription_request.getCausality()
   }
 
+entity_relative_url = subscription_request.getDestinationSection()
 ledger_uid = subscription_request.getLedgerUid()
 section = subscription_request.getSourceSection()
 resource_uid = subscription_request.getPriceCurrencyUid()
 with portal.ERP5Site_createShadowUserContextManager():
+  # Use proper acquisiton to generate the payment transaction
+  entity = web_site.restrictedTraverse(entity_relative_url)
+
   # Required because user cannot access organisation module
   section_uid = portal.restrictedTraverse(section).getUid()
-  outstanding_amount_list = person.Entity_getOutstandingDepositAmountList(
+  outstanding_amount_list = entity.Entity_getOutstandingDepositAmountList(
     ledger_uid=ledger_uid,
     section_uid=section_uid,
     resource_uid=resource_uid)
@@ -79,7 +80,7 @@ with portal.ERP5Site_createShadowUserContextManager():
     outstanding_amount_list.append(temp_subscription_request.asContext(
       total_price=temp_subscription_request.getPrice(None)))
 
-  payment_transaction = person.Entity_createDepositPaymentTransaction(
+  payment_transaction = entity.Entity_createDepositPaymentTransaction(
     subscription_list=outstanding_amount_list,
     payment_mode=payment_mode
   )

@@ -8,8 +8,8 @@ NOTHING_TO_PAY_NO_PERSON = context.Base_translateString('Nothing to pay with you
 PLEASE_CONTACT_US = context.Base_translateString('Please contact us to handle your payment')
 
 portal = context.getPortalObject()
-entity = portal.portal_membership.getAuthenticatedMember().getUserValue()
-if entity is None:
+actor = portal.portal_membership.getAuthenticatedMember().getUserValue()
+if actor is None:
   if return_message:
     return NOTHING_TO_PAY_NO_PERSON
   return False
@@ -26,7 +26,12 @@ if subscription_request is None:
   # Include temp object on the outstanting total price
   price = subscription_request.getPrice(None)
   if price is not None and price != 0:
-    balance = entity.Entity_getDepositBalanceAmount([subscription_request])
+    destination_section_relative_url = subscription_request.getDestinationSection()
+    with portal.ERP5Site_createShadowUserContextManager():
+      entity = portal.restrictedTraverse(destination_section_relative_url)
+    balance = entity.Entity_getDepositBalanceAmount(
+      [subscription_request]
+    )
     if balance > price:
       if return_message:
         return NOTHING_TO_PAY
@@ -44,12 +49,14 @@ if not return_message:
     return False
 
 source_section_relative_url = subscription_request.getSourceSection()
+destination_section_relative_url = subscription_request.getDestinationSection()
 with portal.ERP5Site_createShadowUserContextManager():
-  section_section_uid = portal.restrictedTraverse(source_section_relative_url).getUid()
-
+  source_section_uid = portal.restrictedTraverse(source_section_relative_url).getUid()
+  # Required for B2B (user service paid by an organisation)
+  entity = portal.restrictedTraverse(destination_section_relative_url)
 outstanding_amount_list = entity.Entity_getOutstandingDepositAmountList(
-  ledger_uid=subscription_request.getLedgerUid(), 
-  source_section_uid=section_section_uid,
+  ledger_uid=subscription_request.getLedgerUid(),
+  source_section_uid=source_section_uid,
   resource_uid=currency_uid)
 
 assert len(outstanding_amount_list) in [0, 1]

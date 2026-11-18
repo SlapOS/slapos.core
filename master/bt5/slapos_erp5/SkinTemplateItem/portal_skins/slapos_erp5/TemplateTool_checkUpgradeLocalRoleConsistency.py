@@ -5,6 +5,7 @@ migration_list_kw = [
   {
     'portal_type': portal.getPortalEventTypeList(),
     'destination__portal_type': portal.getPortalActorTypeList(),
+    'follow_up__uid': '%',
     'destination_security_uid': None
   },
   {

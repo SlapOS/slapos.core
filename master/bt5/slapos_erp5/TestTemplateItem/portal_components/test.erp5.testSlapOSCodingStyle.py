@@ -154,6 +154,7 @@ def makeTestSlapOSCodingStyleTestCase(tested_business_template):
         'slapos_accounting/Base_getAccountForUse',
         'slapos_accounting/Base_returnNewEffectiveSaleTradeConditionList',
         'slapos_accounting/Entity_createPaymentTransactionAction',
+        'slapos_accounting/Entity_getOutstandingInvoiceList',
         'slapos_accounting/Movement_getPriceCalculationOperandDict',
         'slapos_accounting/OpenInternalOrderCell_asPredicate',
         'slapos_accounting/OpenInternalOrderLine_asPredicate',

@@ -257,6 +257,7 @@ def makeTestSlapOSCodingStyleTestCase(tested_business_template):
         'slapos_panel/Project_redirectSlapOSComputeNodeCertificate',
         'slapos_panel/Project_selectRequestInstanceTree',
         'slapos_panel/Project_selectRequestSoftwareRelease',
+        'slapos_panel/RegularisationRequest_jumpToPaymentPage',
         'slapos_panel/SaleSupply_invalidateOnSlaposPanel',
         'slapos_panel/SaleSupply_validateOnSlaposPanel',
         'slapos_panel/SoftwareInstallation_getSoftwareReleaseInformation',

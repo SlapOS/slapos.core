@@ -30,18 +30,24 @@ from zExceptions import Unauthorized
 
 
 class TestSlapOSCRMCreateRegularisationRequestAlarm(SlapOSTestCaseMixin):
-  def createFinalInvoice(self, person, grouping_reference=None,
+  def createFinalInvoice(self, entity, grouping_reference=None,
                          ledger="automated",
                          source="account_module/receivable",
-                         is_stopped=True):
+                         is_stopped=True, actor=None):
 
+    if actor is None:
+      if entity.getPortalType() in self.portal.getPortalActorTypeList():
+        actor = entity
+      else:
+        raise NotImplementedError('No actor found for the invoice %s' % entity)
     current_invoice = self.portal.accounting_module.newContent(
       portal_type="Sale Invoice Transaction",
-        destination_value=person,
-        destination_section_value=person,
+        destination_value=actor,
+        destination_section_value=entity,
         start_date=DateTime('2019/10/20'),
         stop_date=DateTime('2019/10/20'),
         title='Fake Invoice for Demo User Functional',
+        price_currency="currency_module/EUR",
         resource="currency_module/EUR",
         reference='1',
         ledger=ledger)
@@ -85,7 +91,9 @@ class TestSlapOSCRMCreateRegularisationRequestAlarm(SlapOSTestCaseMixin):
       title="Test organisation %s" % new_id
       )
     organisation.validate()
-    self.createFinalInvoice(organisation)
+    project = self.addProject()
+    person = self.makePerson(project, index=0, user=0)
+    self.createFinalInvoice(organisation, actor=person)
     self.tic()
     self._test_alarm(
       self.portal.portal_alarms.slapos_crm_create_regularisation_request,
@@ -187,7 +195,6 @@ class TestSlapOSCRMCreateRegularisationRequestAlarm(SlapOSTestCaseMixin):
             'reference=None, language="en"',
   'assert reference == "slapos-crm.create.regularisation.request"\n' \
   'return')
-  @simulate('Entity_hasOutstandingAmount', '*args, **kwargs', 'return True')
   def test_Entity_checkToCreateRegularisationRequest_script_paymentRequestedForPerson(self):
     project = self.addProject()
     person = self.makePerson(project, index=0, user=0)
@@ -239,15 +246,16 @@ Administrator
             'reference=None, language="en"',
   'assert reference == "slapos-crm.create.regularisation.request"\n' \
   'return')
-  @simulate('Entity_hasOutstandingAmount', '*args, **kwargs', 'return True')
   def test_Entity_checkToCreateRegularisationRequest_script_paymentRequestedForOrganisation(self):
     organisation = self.portal.organisation_module.newContent(
       portal_type='Organisation',
       default_email_coordinate_text='test@example.org'
     )
     organisation.validate()
+    project = self.addProject()
+    person = self.makePerson(project, index=0, user=0)
 
-    self.createFinalInvoice(organisation)
+    self.createFinalInvoice(organisation, actor=person)
     self.tic()
 
     before_date = DateTime()
@@ -263,8 +271,10 @@ Administrator
     self.assertEqual(ticket.getTitle(),
            'Account regularisation expected for "%s"' % organisation.getTitle())
     self.assertEqual(ticket.getDestination(),
-                      organisation.getRelativeUrl())
+                      person.getRelativeUrl())
     self.assertEqual(ticket.getDestinationDecision(),
+                      person.getRelativeUrl())
+    self.assertEqual(ticket.getDestinationSection(),
                       organisation.getRelativeUrl())
     self.assertEqual(event.getPortalType(), 'Web Message')
     self.assertEqual(event.getFollowUp(), ticket.getRelativeUrl())
@@ -274,7 +284,7 @@ Administrator
     self.assertTrue(event.getStopDate() <= after_date)
     self.assertEqual(event.getTitle(), "Invoice payment requested")
     self.assertEqual(event.getDestination(),
-                      organisation.getRelativeUrl())
+                      person.getRelativeUrl())
     self.assertEqual(event.getSource(),
                       ticket.getSource())
     expected_text_content = """Dear %s,
@@ -283,7 +293,7 @@ A new invoice has been generated.
 
 Regards,
 Administrator
-""" % organisation.getTitle()
+""" % person.getTitle()
     self.assertEqual(event.getTextContent(), expected_text_content,
                       '\n'.join([x for x in difflib.unified_diff(
                                            event.getTextContent().splitlines(),
@@ -295,10 +305,11 @@ Administrator
   'assert reference == "slapos-crm.create.regularisation.request"\n' \
   'return context.restrictedTraverse(' \
   'context.REQUEST["test_addRegularisationRequest_notification_message"])')
-  @simulate('Entity_hasOutstandingAmount', '*args, **kwargs', 'return True')
   def test_Entity_checkToCreateRegularisationRequest_script_notificationMessage(self):
     project = self.addProject()
     person = self.makePerson(project, index=0, user=0)
+    self.createFinalInvoice(person)
+    self.tic()
     new_id = self.generateNewId()
     notification_message = self.portal.notification_message_module.newContent(
       portal_type="Notification Message",
@@ -349,10 +360,11 @@ Administrator
 #     ticket2 = person.Entity_checkToCreateRegularisationRequest()
 #     self.assertEqual(ticket.getRelativeUrl(), ticket2.getRelativeUrl())
 
-  @simulate('Entity_hasOutstandingAmount', '*args, **kwargs', 'return True')
   def test_Entity_checkToCreateRegularisationRequest_script_doNotDuplicateTicketIfNotReindexed(self):
     project = self.addProject()
     person = self.makePerson(project, index=0, user=0)
+    self.createFinalInvoice(person)
+    self.tic()
     ticket, event = person.Entity_checkToCreateRegularisationRequest()
     transaction.commit()
     ticket2, event2 = person.Entity_checkToCreateRegularisationRequest()
@@ -361,7 +373,6 @@ Administrator
     self.assertEqual(ticket2, None)
     self.assertEqual(event2, None)
 
-  @simulate('Entity_hasOutstandingAmount', '*args, **kwargs', 'return False')
   @simulate('RegularisationRequest_checkToSendUniqEvent',
             '*args, **kwargs',
             'raise NotImplementedError, "Should not have been called"')
@@ -372,10 +383,11 @@ Administrator
     self.assertEqual(ticket, None)
     self.assertEqual(event, None)
 
-  @simulate('Entity_hasOutstandingAmount', '*args, **kwargs', 'return True')
   def test_Entity_checkToCreateRegularisationRequest_script_existingValidatedTicket(self):
     project = self.addProject()
     person = self.makePerson(project, index=0, user=0)
+    self.createFinalInvoice(person)
+    self.tic()
     ticket, event = person.Entity_checkToCreateRegularisationRequest()
     transaction.commit()
     self.tic()
@@ -385,10 +397,11 @@ Administrator
     self.assertEqual(ticket2.getRelativeUrl(), ticket.getRelativeUrl())
     self.assertEqual(event2, None)
 
-  @simulate('Entity_hasOutstandingAmount', '*args, **kwargs', 'return True')
   def test_Entity_checkToCreateRegularisationRequest_script_existingSuspendedTicket(self):
     project = self.addProject()
     person = self.makePerson(project, index=0, user=0)
+    self.createFinalInvoice(person)
+    self.tic()
     ticket, event = person.Entity_checkToCreateRegularisationRequest()
     ticket.suspend()
     transaction.commit()
@@ -399,10 +412,11 @@ Administrator
     self.assertEqual(ticket2.getRelativeUrl(), ticket.getRelativeUrl())
     self.assertEqual(event2, None)
 
-  @simulate('Entity_hasOutstandingAmount', '*args, **kwargs', 'return True')
   def test_Entity_checkToCreateRegularisationRequest_script_existingInvalidatedTicket(self):
     project = self.addProject()
     person = self.makePerson(project, index=0, user=0)
+    self.createFinalInvoice(person)
+    self.tic()
     ticket = person.Entity_checkToCreateRegularisationRequest()[0]
     ticket.invalidate()
     transaction.commit()
@@ -426,6 +440,7 @@ Administrator
       portal_type='Regularisation Request',
       title="Test Reg. Req.%s" % new_id,
       reference="TESTREGREQ-%s" % new_id,
+      price_currency="currency_module/EUR",
       )
 
   #################################################################
@@ -464,41 +479,39 @@ Administrator
       ticket.RegularisationRequest_invalidateIfEntityBalanceIsOk,
       REQUEST={})
 
-  @simulate('Entity_hasOutstandingAmount', '*args, **kwargs', 'return False')
   def test_RegularisationRequest_invalidateIfEntityBalanceIsOk_script_matchingCase(self):
     project = self.addProject()
     person = self.makePerson(project, index=0, user=0)
     ticket = self.createRegularisationRequest()
-    ticket.edit(destination_decision_value=person)
+    ticket.edit(destination_value=person, destination_section_value=person)
     ticket.validate()
     ticket.suspend()
     ticket.RegularisationRequest_invalidateIfEntityBalanceIsOk()
     self.assertEqual(ticket.getSimulationState(), 'invalidated')
 
-  @simulate('Entity_hasOutstandingAmount', '*args, **kwargs', 'return False')
   def test_RegularisationRequest_invalidateIfEntityBalanceIsOk_script_validated(self):
     project = self.addProject()
     person = self.makePerson(project, index=0, user=0)
     ticket = self.createRegularisationRequest()
-    ticket.edit(destination_decision_value=person)
+    ticket.edit(destination_value=person, destination_section_value=person)
     ticket.validate()
     ticket.RegularisationRequest_invalidateIfEntityBalanceIsOk()
     self.assertEqual(ticket.getSimulationState(), 'invalidated')
 
-  @simulate('Entity_hasOutstandingAmount', '*args, **kwargs', 'return False')
   def test_RegularisationRequest_invalidateIfEntityBalanceIsOk_script_noPerson(self):
     ticket = self.createRegularisationRequest()
     ticket.validate()
     ticket.suspend()
     ticket.RegularisationRequest_invalidateIfEntityBalanceIsOk()
-    self.assertEqual(ticket.getSimulationState(), 'suspended')
+    self.assertEqual(ticket.getSimulationState(), 'invalidated')
 
-  @simulate('Entity_hasOutstandingAmount', '*args, **kwargs', 'return True')
   def test_RegularisationRequest_invalidateIfEntityBalanceIsOk_script_wrongBalance(self):
     project = self.addProject()
     person = self.makePerson(project, index=0, user=0)
+    self.createFinalInvoice(person)
+    self.tic()
     ticket = self.createRegularisationRequest()
-    ticket.edit(destination_decision_value=person)
+    ticket.edit(destination_value=person, destination_section_value=person)
     ticket.validate()
     ticket.suspend()
     ticket.RegularisationRequest_invalidateIfEntityBalanceIsOk()
@@ -944,7 +957,8 @@ class TestSlapOSCrmStopInstanceTree(SlapOSTestCaseMixin):
     instance_tree = self.createInstanceTree()
 
     ticket.edit(
-      destination_decision_value=person,
+      destination_value=person,
+      destination_section_value=person,
       resource='service_module/slapos_crm_stop_acknowledgement',
     )
     ticket.validate()
@@ -1003,7 +1017,8 @@ class TestSlapOSCrmStopInstanceTree(SlapOSTestCaseMixin):
     instance_tree = self.createInstanceTree()
 
     ticket.edit(
-      destination_decision_value=person,
+      destination_value=person,
+      destination_section_value=person,
       resource='service_module/slapos_crm_delete_reminder',
     )
     ticket.validate()
@@ -1059,7 +1074,8 @@ class TestSlapOSCrmStopInstanceTree(SlapOSTestCaseMixin):
     self.createInstanceTree()
 
     ticket.edit(
-      destination_decision_value=person,
+      destination_value=person,
+      destination_section_value=person,
       resource='service_module/slapos_crm_stop_acknowledgement',
     )
     ticket.validate()
@@ -1103,7 +1119,8 @@ class TestSlapOSCrmStopInstanceTree(SlapOSTestCaseMixin):
     self.createInstanceTree()
 
     ticket.edit(
-      destination_decision_value=person,
+      destination_value=person,
+      destination_section_value=person,
       resource='service_module/slapos_crm_stop_acknowledgement',
     )
     ticket.validate()
@@ -1126,7 +1143,8 @@ class TestSlapOSCrmStopInstanceTree(SlapOSTestCaseMixin):
     self.createInstanceTree()
 
     ticket.edit(
-      destination_decision_value=person,
+      destination_value=person,
+      destination_section_value=person,
       resource='service_module/slapos_crm_acknowledgement',
     )
     ticket.validate()
@@ -1151,6 +1169,7 @@ class TestSlapOSCrmDeleteInstanceTree(SlapOSTestCaseMixin):
       title="Test Reg. Req.%s" % new_id,
       reference="TESTREGREQ-%s" % new_id,
       resource='foo/bar',
+      price_currency='currency_module/EUR',
       )
 
   #################################################################
@@ -1221,7 +1240,8 @@ class TestSlapOSCrmDeleteInstanceTree(SlapOSTestCaseMixin):
     ticket = self.createRegularisationRequest()
 
     ticket.edit(
-      destination_decision_value=person,
+      destination_value=person,
+      destination_section_value=person,
       resource='service_module/slapos_crm_delete_acknowledgement',
     )
     ticket.validate()
@@ -1278,7 +1298,8 @@ class TestSlapOSCrmDeleteInstanceTree(SlapOSTestCaseMixin):
     self.createInstanceTree()
 
     ticket.edit(
-      destination_decision_value=person,
+      destination_value=person,
+      destination_section_value=person,
       resource='service_module/slapos_crm_delete_acknowledgement',
     )
     ticket.validate()
@@ -1324,7 +1345,8 @@ class TestSlapOSCrmDeleteInstanceTree(SlapOSTestCaseMixin):
     self.createInstanceTree()
 
     ticket.edit(
-      destination_decision_value=person,
+      destination_value=person,
+      destination_section_value=person,
       resource='service_module/slapos_crm_delete_acknowledgement',
     )
     ticket.validate()
@@ -1348,7 +1370,8 @@ class TestSlapOSCrmDeleteInstanceTree(SlapOSTestCaseMixin):
     self.createInstanceTree()
 
     ticket.edit(
-      destination_decision_value=person,
+      destination_value=person,
+      destination_section_value=person,
       resource='service_module/slapos_crm_delete_reminder',
     )
     ticket.validate()

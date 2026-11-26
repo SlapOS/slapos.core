@@ -34,20 +34,12 @@ if first_subscription.getDestinationSection() != context.getRelativeUrl():
 entity_uid = context.getUid()
 mirror_section = first_subscription.getSourceSection()
 
-def getUidAsShadow(portal, mirror_section):
-  return (
+with portal.ERP5Site_createShadowUserContextManager():
+  mirror_section_uid, deposit_received_uid = (
     portal.restrictedTraverse(mirror_section).getUid(),
     portal.restrictedTraverse('account_module/deposit_received').getUid()
   )
 
-person = portal.portal_membership.getAuthenticatedMember().getUserValue()
-if person is not None:
-  mirror_section_uid, deposit_received_uid = person.Person_restrictMethodAsShadowUser(
-    shadow_document=person,
-    callable_object=getUidAsShadow,
-    argument_list=[portal, mirror_section])
-else:
-  mirror_section_uid, deposit_received_uid = getUidAsShadow(portal, mirror_section)
 # Total received
 deposit_amount = portal.portal_simulation.getInventoryAssetPrice(
   section_uid=entity_uid,

@@ -86,21 +86,3 @@ def createShadowUserContextManager(self, user_document=None):
   return ShadowUserContextManager(self.getPortalObject(),
                                   user_document=user_document)
 
-
-def restrictMethodAsShadowUser(self, shadow_document=None, callable_object=None,
-                               argument_list=None, argument_dict=None):
-  """
-  Restrict the security access of a method to the unaccessible shadow user
-  associated to the current user.
-
-  Kept for compatibility. To be replaced by the context manager
-  """
-  if argument_list is None:
-    argument_list = []
-  if argument_dict is None:
-    argument_dict = {}
-  if shadow_document is None or callable_object is None:
-    raise TypeError('shadow_document and callable_object cannot be None')
-
-  with ShadowUserContextManager(self.getPortalObject(), user_document=shadow_document):
-    return callable_object(*argument_list, **argument_dict)

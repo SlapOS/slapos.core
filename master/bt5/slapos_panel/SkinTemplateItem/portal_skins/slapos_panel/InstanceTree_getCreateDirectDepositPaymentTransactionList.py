@@ -60,16 +60,14 @@ if outstanting_total_price > 0:
     # return payment_list
     payment_list.append(context.asContext(
       reference="Subscriptions pre-payment",
-      # Format by hand is not a good idea probably
-      stop_date=DateTime().strftime('%d/%m/%Y'),
+      stop_date=DateTime(),
       resource_uid=currency_uid,
       total_price=price,
     ))
   else:
     payment_list.append(outstanding_amount_list[0].asContext(
       reference="Subscriptions pre-payment",
-      # Format by hand is not a good idea probably
-      stop_date=DateTime().strftime('%d/%m/%Y'),
+      stop_date=DateTime(),
       total_price=outstanting_total_price,
     ))
 

@@ -270,7 +270,12 @@
                 <item>
                     <key> <string>sort</string> </key>
                     <value>
-                      <list/>
+                      <list>
+                        <tuple>
+                          <string>operation_date</string>
+                          <string>DESC</string>
+                        </tuple>
+                      </list>
                     </value>
                 </item>
                 <item>

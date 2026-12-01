@@ -1,8 +1,13 @@
-from zExceptions import Unauthorized
 portal = context.getPortalObject()
-person = portal.portal_membership.getAuthenticatedMember().getUserValue()
+payment_transaction = context
 
-def wrapWithShadow(payment_transaction, person_relative_url):
+current_user = portal.portal_membership.getAuthenticatedMember().getUserValue()
+if current_user is None:
+  person_relative_url = payment_transaction.getRelativeUrl()
+else:
+  person_relative_url = current_user.getRelativeUrl()
+
+with portal.ERP5Site_createShadowUserContextManager():
 
   vads_url_dict = payment_transaction.PaymentTransaction_getVADSUrlDict()
 
@@ -22,13 +27,3 @@ def wrapWithShadow(payment_transaction, person_relative_url):
 
   return system_event.contentValues(
     portal_type="Payzen Event Message")[0].getTextContent()
-
-if person is None:
-  if not portal.portal_membership.isAnonymousUser():
-    return wrapWithShadow(context, context.getDestinationSection())
-  raise Unauthorized("You must be logged in")
-
-return person.Person_restrictMethodAsShadowUser(
-  shadow_document=person,
-  callable_object=wrapWithShadow,
-  argument_list=[context, person.getRelativeUrl()])

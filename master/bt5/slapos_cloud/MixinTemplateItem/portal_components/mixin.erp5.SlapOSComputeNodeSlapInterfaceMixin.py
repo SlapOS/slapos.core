@@ -38,13 +38,6 @@ class SlapOSComputeNodeSlapInterfaceMixin:
   def generateCertificate(self):
     compute_node = self
 
-    for certificate_login in compute_node.objectValues(
-      portal_type=["Certificate Login"]):
-      if certificate_login.getValidationState() == "validated":
-        self.REQUEST.set("compute_node_certificate", None)
-        self.REQUEST.set("compute_node_key", None)
-        raise ValueError('Certificate still active.')
-
     certificate_login = compute_node.newContent(
       portal_type="Certificate Login")
     certificate_dict = certificate_login.getCertificate()

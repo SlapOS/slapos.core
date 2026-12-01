@@ -31,40 +31,58 @@ from AccessControl.SecurityManagement import getSecurityManager, \
 from AccessControl import Unauthorized
 
 
-def restrictMethodAsShadowUser(self, shadow_document=None, callable_object=None,
-    argument_list=None, argument_dict=None):
+class ShadowUserContextManager(object):
   """
-  Restrict the security access of a method to the unaccessible shadow user
-  associated to the current user.
+  Context manager for changing switch security context with a user shadow
   """
-  if argument_list is None:
-    argument_list = []
-  if argument_dict is None:
-    argument_dict = {}
-  if shadow_document is None or callable_object is None:
-    raise TypeError('shadow_document and callable_object cannot be None')
-  relative_url = shadow_document.getRelativeUrl()
-  if shadow_document.getPortalType() not in ('Person', 'Software Instance',
-      'Compute Node'):
-    raise Unauthorized("%s portal type %r is not supported" % (relative_url,
-      shadow_document.getPortalType()))
-  else:
+  def __init__(self, portal, user_document=None):
+    self._user_document = user_document
+    self._portal = portal.getPortalObject()
+    self._security_manager = None
+
+  def __enter__(self):
+    if self._portal.portal_membership.isAnonymousUser():
+      # Do not allow anonymous context switching
+      raise Unauthorized("You must be logged in")
+
+    if self._user_document is None:
+      # Get current authenticated user
+      self._user_document = self._portal.portal_membership.getAuthenticatedMember().getUserValue()
+
+    if self._user_document is None:
+      # No user found, do not change security context (for manager)
+      return
+
+    # Ensure current user has access to the document
+    user_document_relative_url = self._user_document.getRelativeUrl()
+    if self._user_document.getPortalType() not in ('Person', 'Software Instance', 'Compute Node'):
+      raise Unauthorized("%s portal type %r is not supported" % (
+        user_document_relative_url,
+        self._user_document.getPortalType(),
+      ))
+
     # Switch to the shadow user temporarily, so that the behavior would not
     # change even if this method is invoked by random users.
-    acl_users = shadow_document.getPortalObject().acl_users
-    user_id = shadow_document.getUserId()
+    acl_users = self._portal.acl_users
+    user_id = self._user_document.getUserId()
     if user_id is None:
-      raise Unauthorized('%r is not configured' % relative_url)
+      raise Unauthorized('%r is not configured' % user_document_relative_url)
     real_user = acl_users.getUserById(user_id)
     if real_user is None:
-      raise Unauthorized('%s is not loggable user' % relative_url)
-    sm = getSecurityManager()
+      raise Unauthorized('%s is not loggable user' % user_document_relative_url)
+    self._security_manager = getSecurityManager()
     shadow_user = acl_users.getUserById('SHADOW-' + user_id)
     if shadow_user is None:
-      raise Unauthorized('Shadow of %s is not loggable user' % relative_url)
+      raise Unauthorized('Shadow of %s is not loggable user' % user_document_relative_url)
     newSecurityManager(None, shadow_user)
-    try:
-      return callable_object(*argument_list, **argument_dict)
-    finally:
+
+  def __exit__(self, *args, **kw):
+    if self._security_manager is not None:
       # Restore the original user.
-      setSecurityManager(sm)
+      setSecurityManager(self._security_manager)
+
+
+def createShadowUserContextManager(self, user_document=None):
+  return ShadowUserContextManager(self.getPortalObject(),
+                                  user_document=user_document)
+

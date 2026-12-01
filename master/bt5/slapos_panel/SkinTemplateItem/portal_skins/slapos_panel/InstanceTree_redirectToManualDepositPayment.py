@@ -56,12 +56,10 @@ if subscription_request.isTempObject():
     'causality': subscription_request.getCausality()
   }
 
-
-def wrapWithShadowToNotGetUnauthorized(person, ledger_uid,
-                                       section, resource_uid,
-                                       payment_mode,
-                                       temp_subscription_dict):
-
+ledger_uid = subscription_request.getLedgerUid()
+section = subscription_request.getSourceSection()
+resource_uid = subscription_request.getPriceCurrencyUid()
+with portal.ERP5Site_createShadowUserContextManager():
   # Required because user cannot access organisation module
   section_uid = portal.restrictedTraverse(section).getUid()
   outstanding_amount_list = person.Entity_getOutstandingDepositAmountList(
@@ -77,19 +75,9 @@ def wrapWithShadowToNotGetUnauthorized(person, ledger_uid,
     outstanding_amount_list.append(temp_subscription_request.asContext(
       total_price=temp_subscription_request.getPrice(None)))
 
-  return person.Entity_createDepositPaymentTransaction(
+  payment_transaction = person.Entity_createDepositPaymentTransaction(
     subscription_list=outstanding_amount_list,
     payment_mode=payment_mode
   )
-
-payment_transaction = person.Person_restrictMethodAsShadowUser(
-  shadow_document=person,
-  callable_object=wrapWithShadowToNotGetUnauthorized,
-  argument_list=[person,
-    subscription_request.getLedgerUid(),
-    subscription_request.getSourceSection(),
-    subscription_request.getPriceCurrencyUid(),
-    payment_mode,
-    temp_subscription_dict])
 
 return payment_transaction.PaymentTransaction_redirectToManualPayment()

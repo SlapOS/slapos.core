@@ -207,11 +207,8 @@ if len(received_deposit_amount_list):
   if deposit_use_line_list:
     payment_transaction.edit(causality_uid_list=causality_uid_list)
 
-    shadow_person.Person_restrictMethodAsShadowUser(
-      shadow_document=shadow_person,
-      callable_object=startAndStopWithShadow,
-      argument_list=[payment_transaction]
-    )
+    with portal.ERP5Site_createShadowUserContextManager(shadow_person):
+      startAndStopWithShadow(payment_transaction)
     # Check the consistency AFTER changing the workflow state
     # as some contraints are not checked in draft
     if len(payment_transaction.checkConsistency()) != 0:
@@ -221,11 +218,8 @@ if len(received_deposit_amount_list):
     assert payment_transaction is None
 
 if credit_note_transaction is not None:
-  shadow_person.Person_restrictMethodAsShadowUser(
-    shadow_document=shadow_person,
-    callable_object=startAndStopWithShadow,
-    argument_list=[credit_note_transaction]
-  )
+  with portal.ERP5Site_createShadowUserContextManager(shadow_person):
+    startAndStopWithShadow(credit_note_transaction)
   # Check the consistency AFTER changing the workflow state
   # as some contraints are not checked in draft
   if len(credit_note_transaction.checkConsistency()) != 0:

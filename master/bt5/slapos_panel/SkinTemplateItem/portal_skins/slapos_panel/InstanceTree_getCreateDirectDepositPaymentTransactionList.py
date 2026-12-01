@@ -26,16 +26,10 @@ elif subscription_request.getSimulationState() != 'submitted':
   # No need to continue if the subscription is already processed.
   return payment_list
 
-def getUidWithShadow(portal, source_section):
-  # Source Section can be one organisation, so shadow is required
-  # Shadow has no access to freshly created or temp subscription requests
-  return portal.restrictedTraverse(source_section).getUid()
-
 currency_uid = subscription_request.getPriceCurrencyUid()
-section_section_uid = entity.Person_restrictMethodAsShadowUser(
-  shadow_document=entity,
-  callable_object=getUidWithShadow,
-  argument_list=[portal, subscription_request.getSourceSection()])
+section_section_relative_url = subscription_request.getSourceSection()
+with portal.ERP5Site_createShadowUserContextManager():
+  section_section_uid = portal.restrictedTraverse(section_section_relative_url).getUid()
 
 outstanding_amount_list = entity.Entity_getOutstandingDepositAmountList(
   ledger_uid=subscription_request.getLedgerUid(),

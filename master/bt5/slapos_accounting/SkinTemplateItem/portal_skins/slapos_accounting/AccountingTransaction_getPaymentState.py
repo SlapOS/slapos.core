@@ -8,7 +8,6 @@ elif simulation_state in ("planned", "confirmed", "ordered", "started"):
 
 else:
   portal = context.getPortalObject()
-  person = portal.portal_membership.getAuthenticatedMember().getUserValue()
 
   paid = context.SaleInvoiceTransaction_isLettered()
 
@@ -26,13 +25,8 @@ else:
       causality__uid=context.getUid()
     )
     if payment is not None:
-      # Check if mapping exists
-      if person is not None:
-        external_payment_id = person.Person_restrictMethodAsShadowUser(
-          shadow_document=person,
-          callable_object=payment.PaymentTransaction_getExternalPaymentId,
-          argument_list=[])[0]
-      else:
+      with portal.ERP5Site_createShadowUserContextManager():
+        # Check if mapping exists
         external_payment_id = payment.PaymentTransaction_getExternalPaymentId()
 
       if external_payment_id is not None:

@@ -56,10 +56,8 @@ if software_product_release_variation is not None:
       # Shadow user may not have access to the allocation predicates, so get the variation
       # relative url as the logged user.
       variation_category_list = allocation_predicate.getVariationCategoryList()
-      price_information, is_future_balance_negative = destination_value.Person_restrictMethodAsShadowUser(
-          shadow_document=destination_value,
-          callable_object=wrapWithShadow,
-          argument_list=[destination_value, variation_category_list, context])
+      with portal.ERP5Site_createShadowUserContextManager(destination_value):
+        price_information, is_future_balance_negative = wrapWithShadow(destination_value, variation_category_list, context)
 
       if price_information is not None:
         result += '- %s\n' % (price_information)

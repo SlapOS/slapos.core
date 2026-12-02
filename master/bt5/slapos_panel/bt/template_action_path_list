@@ -17,6 +17,7 @@ Compute Node | confirm_slapos_compute_node_manual_destruction
 Compute Node | jump_to_slapos_allocation_supply
 Compute Node | request_slapos_certificate_action
 Compute Node | revoke_slapos_certificate
+Compute Node | slapos_panel_compute_node_certificate_list
 Compute Node | slapos_panel_compute_node_usage
 Compute Node | slapos_panel_view
 Compute Node | slapos_panel_workflow_request_destroy

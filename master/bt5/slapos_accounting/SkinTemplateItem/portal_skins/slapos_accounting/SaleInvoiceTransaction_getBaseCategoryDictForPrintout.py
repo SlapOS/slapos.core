@@ -3,14 +3,14 @@ if REQUEST is not None:
   raise Unauthorized
 
 portal = context.getPortalObject()
+invoice = context
 
-person = portal.portal_membership.getAuthenticatedMember().getUserValue()
 assert context.getPortalType() == 'Sale Invoice Transaction'
 
 # The source_section/destination_section is usually not accessible
 # from the user, So to not leak information, we rely on Shadow User
 # to retrive the information rather them flex security.
-def wrapShadowFunction(invoice, base_category):
+with portal.ERP5Site_createShadowUserContextManager():
   document_list = invoice.getValueList(base_category)
   if not document_list:
     return {'title': ''}
@@ -29,11 +29,3 @@ def wrapShadowFunction(invoice, base_category):
     })
 
   return printout_dict
-
-if person is not None:
-  return person.Person_restrictMethodAsShadowUser(
-         shadow_document=person,
-         callable_object=wrapShadowFunction,
-         argument_list=[context, base_category])
-
-return wrapShadowFunction(context, base_category)

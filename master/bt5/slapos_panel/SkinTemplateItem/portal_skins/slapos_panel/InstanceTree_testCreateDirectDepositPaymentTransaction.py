@@ -1,4 +1,5 @@
 from zExceptions import Unauthorized
+from Products.ZSQLCatalog.SQLCatalog import SimpleQuery, NegatedQuery
 if REQUEST is not None:
   raise Unauthorized
 
@@ -15,7 +16,9 @@ if entity is None:
 # Fetch to know if the subscription request is already created
 subscription_request = portal.portal_catalog.getResultValue(
   portal_type='Subscription Request',
-  aggregate__uid=context.getUid())
+  aggregate__uid=context.getUid(),
+  simulation_state=NegatedQuery(SimpleQuery(simulation_state='cancelled')),
+)
 
 price = 0
 if subscription_request is None:
@@ -23,7 +26,13 @@ if subscription_request is None:
   # Include temp object on the outstanting total price
   price = subscription_request.getPrice(None)
   if price is not None and price != 0:
-    balance = entity.Entity_getDepositBalanceAmount([subscription_request])
+    destination_section_relative_url = subscription_request.getDestinationSection()
+    with portal.ERP5Site_createShadowUserContextManager():
+      entity_uid = portal.restrictedTraverse(destination_section_relative_url).getUid()
+    balance = entity.Entity_getDepositBalanceAmount(
+      [subscription_request],
+      entity_uid=entity_uid
+    )
     if balance > price:
       if return_message:
         return NOTHING_TO_PAY
@@ -41,12 +50,16 @@ if not return_message:
     return False
 
 source_section_relative_url = subscription_request.getSourceSection()
+destination_section_relative_url = subscription_request.getDestinationSection()
 with portal.ERP5Site_createShadowUserContextManager():
-  section_section_uid = portal.restrictedTraverse(source_section_relative_url).getUid()
+  source_section_uid = portal.restrictedTraverse(source_section_relative_url).getUid()
+  destination_section_uid = portal.restrictedTraverse(destination_section_relative_url).getUid()
 
 outstanding_amount_list = entity.Entity_getOutstandingDepositAmountList(
-  ledger_uid=subscription_request.getLedgerUid(), 
-  source_section_uid=section_section_uid,
+  ledger_uid=subscription_request.getLedgerUid(),
+  source_section_uid=source_section_uid,
+  # Required for B2B (user service paid by an organisation)
+  entity_uid=destination_section_uid,
   resource_uid=currency_uid)
 
 assert len(outstanding_amount_list) in [0, 1]

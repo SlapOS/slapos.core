@@ -530,16 +530,12 @@ class TestSlapOSManualAccountingScenario(TestSlapOSManualAccountingScenarioMixin
         total_price=total_price
       )
     # Action to submit project subscription
-    def wrapWithShadow(person, source_section, total_price, currency):
+    with self.portal.ERP5Site_createShadowUserContextManager(owner_person):
       # pre-include a large amount of w/o any subscription request using a temp
       # object. It requires to be created under shadow user for security reasons.
-      tmp_subscription_request = createTempSubscription(person, source_section, total_price, currency)
-      return person.Entity_createDepositPaymentTransaction([tmp_subscription_request])
-    payment_transaction = owner_person.Person_restrictMethodAsShadowUser(
-      shadow_document=owner_person,
-      callable_object=wrapWithShadow,
-      argument_list=[owner_person, seller_organisation.getRelativeUrl(),
-       total_price, currency.getRelativeUrl()])
+      tmp_subscription_request = createTempSubscription(owner_person, seller_organisation.getRelativeUrl(), total_price, currency.getRelativeUrl())
+      payment_transaction = owner_person.Entity_createDepositPaymentTransaction([tmp_subscription_request])
+
     self.tic()
     self.login()
     # payzen interface will only stop the payment

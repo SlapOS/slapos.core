@@ -402,7 +402,7 @@
           throw new Error("The software type is not part of the json (" + softwaretype + ")");
         }
         if (json['software-type'][option_selected_index] === undefined) {
-          throw new Error("The sotware type is not part of the json (" + softwaretype + ")");
+          throw new Error("The software type is not part of the json (" + softwaretype + ")");
         }
 
         if (json['software-type'][option_selected_index].serialisation !== undefined) {

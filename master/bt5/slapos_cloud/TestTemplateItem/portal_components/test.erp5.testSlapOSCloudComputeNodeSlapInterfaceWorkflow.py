@@ -83,9 +83,22 @@ class TestSlapOSCoreComputeNodeSlapInterfaceWorkflow(SlapOSTestCaseMixin):
     self.assertIn(serial, compute_node_certificate)
     self.assertIn(certificate_login.getReference(), string_escape(compute_node_certificate))
 
-    self.assertRaises(ValueError, self.compute_node.generateCertificate)
-    self.assertEqual(None, self.portal.REQUEST.get('compute_node_key'))
-    self.assertEqual(None, self.portal.REQUEST.get('compute_node_certificate'))
+    self.compute_node.generateCertificate()
+    compute_node_key2 = self.portal.REQUEST.get('compute_node_key')
+    compute_node_certificate2 = self.portal.REQUEST.get('compute_node_certificate')
+    self.assertNotEqual(None, compute_node_key2)
+    self.assertNotEqual(None, compute_node_certificate2)
+
+    certificate_login_list = self.compute_node.objectValues(portal_type="Certificate Login")
+    self.assertEqual(len(certificate_login_list), 2)
+    certificate_login2 = [x for x in certificate_login_list if (x != certificate_login)][0]
+    self.assertEqual(certificate_login.getValidationState(), 'validated')
+    self.assertEqual(certificate_login2.getValidationState(), 'validated')
+    self.assertNotEqual(certificate_login2.getReference(), None)
+    self.assertNotEqual(certificate_login2.getDestinationReference(), None)
+    serial = '0x%x' % int(certificate_login2.getDestinationReference(), 16)
+    self.assertIn(serial, compute_node_certificate2)
+    self.assertIn(certificate_login2.getReference(), string_escape(compute_node_certificate2))
 
   def test_approveComputeNodeRegistration(self):
     self.person_user = self.makePerson(self.project)

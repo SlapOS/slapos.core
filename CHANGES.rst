@@ -1,6 +1,18 @@
 Changes
 =======
 
+1.27.0 (2026-12-03)
+-------------------
+
+ * slapgrid: add a software-timeout option (default 24 hours)
+ * grid/promise: measure the promise timeout with the clock
+ * slap: call getHateoasUrl only if needed
+ * cli: activate https verify=True in the slapos client
+ * util: fix pkg_resources replacement on python3.11
+ * setup.py: add slapos.libnetworkcache dependency
+ * slapproxy: fix typo, sotware -> software
+ * tests: write the watchdog bang file atomically and wait for the runner log
+
 1.26.1 (2026-10-21)
 -------------------
 

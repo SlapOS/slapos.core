@@ -72,9 +72,16 @@ subscription_request = request_instance_tree.Item_createSubscriptionRequest(temp
 # Check if we could create the Subscription Request
 if subscription_request is not None:
   price = subscription_request.getPrice(None)
-  # If the payment is done by an Organisation, skip user payment process
-  if (price is not None) and (price != 0) and (subscription_request.getDestinationSection() == person.getRelativeUrl()):
-    balance = person.Entity_getDepositBalanceAmount([subscription_request])
+  if (price is not None) and (price != 0):
+    destination_section = subscription_request.getDestinationSection()
+    with portal.ERP5Site_createShadowUserContextManager():
+      # Destination Section can be one organisation, so shadow is required
+      # Shadow has no access to freshly created or temp subscription requests
+      destination_section_uid = portal.restrictedTraverse(destination_section).getUid()
+    balance = person.Entity_getDepositBalanceAmount(
+      [subscription_request],
+      entity_uid=destination_section_uid
+    )
     if balance < price:
       instance = web_site.restrictedTraverse(request_instance_tree.getRelativeUrl())
       return instance.Base_renderForm(

@@ -3,20 +3,24 @@ portal = context.getPortalObject()
 outstanding_amount = context
 web_site = outstanding_amount.getWebSiteValue()
 
-# Ensure to re-take the entity under a proper acquisition context
-# Get entity from context to preserve path
-entity = web_site.restrictedTraverse(portal.portal_membership.getAuthenticatedMember().getUserValue().getRelativeUrl())
-
 assert outstanding_amount.getLedgerUid() == portal.portal_categories.ledger.automated.getUid()
-assert outstanding_amount.getDestinationSectionUid() == entity.getUid()
+# assert outstanding_amount.getDestinationSectionUid() == entity.getUid()
 assert web_site is not None
 
 
 payment_mode = outstanding_amount.Base_getPaymentModeForCurrency(outstanding_amount.getPriceCurrencyUid())
 
-with portal.ERP5Site_createShadowUserContextManager(entity):
+# Ensure to re-take the entity under a proper acquisition context
+# Get entity from context to preserve path
+user_person = web_site.restrictedTraverse(portal.portal_membership.getAuthenticatedMember().getUserValue().getRelativeUrl())
+
+with portal.ERP5Site_createShadowUserContextManager(user_person):
   portal_type = outstanding_amount.getPortalType()
+  # Ensure to re-take the entity under a proper acquisition context
+  # Get entity from context to preserve path
+  entity = web_site.restrictedTraverse(outstanding_amount.getDestinationSection())
   method_kw = dict(
+    entity_uid=entity.getUid(),
     section_uid=outstanding_amount.getSourceSectionUid(),
     resource_uid=outstanding_amount.getPriceCurrencyUid(),
     ledger_uid=outstanding_amount.getLedgerUid()

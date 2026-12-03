@@ -1,4 +1,5 @@
 from zExceptions import Unauthorized
+from Products.ZSQLCatalog.SQLCatalog import SimpleQuery, NegatedQuery
 from DateTime import DateTime
 
 portal = context.getPortalObject()
@@ -9,7 +10,9 @@ if entity is None:
 # Fetch to know if the subscription request is already created
 subscription_request = portal.portal_catalog.getResultValue(
   portal_type='Subscription Request',
-  aggregate__uid=context.getUid())
+  aggregate__uid=context.getUid(),
+  simulation_state=NegatedQuery(SimpleQuery(simulation_state='cancelled')),
+)
 
 price = 0
 payment_list = []
@@ -19,7 +22,15 @@ if subscription_request is None:
   # Include temp object on the outstanting total price
   price = subscription_request.getPrice(None)
   if price is not None and price != 0:
-    balance = entity.Entity_getDepositBalanceAmount([subscription_request])
+    entity_relative_url = subscription_request.getDestinationSection()
+    with portal.ERP5Site_createShadowUserContextManager():
+      # Destination Section can be one organisation, so shadow is required
+      # Shadow has no access to freshly created or temp subscription requests
+      entity_uid = portal.restrictedTraverse(entity_relative_url).getUid()
+    balance = entity.Entity_getDepositBalanceAmount(
+      [subscription_request],
+      entity_uid=entity_uid
+    )
     if balance > price:
       return payment_list
 elif subscription_request.getSimulationState() != 'submitted':
@@ -27,13 +38,16 @@ elif subscription_request.getSimulationState() != 'submitted':
   return payment_list
 
 currency_uid = subscription_request.getPriceCurrencyUid()
+section_relative_url = subscription_request.getDestinationSection()
 section_section_relative_url = subscription_request.getSourceSection()
 with portal.ERP5Site_createShadowUserContextManager():
+  section_uid = portal.restrictedTraverse(section_relative_url).getUid()
   section_section_uid = portal.restrictedTraverse(section_section_relative_url).getUid()
 
 outstanding_amount_list = entity.Entity_getOutstandingDepositAmountList(
   ledger_uid=subscription_request.getLedgerUid(),
   source_section_uid=section_section_uid,
+  entity_uid=section_uid,
   resource_uid=currency_uid)
 
 assert len(outstanding_amount_list) in [0, 1]
@@ -48,16 +62,14 @@ if outstanting_total_price > 0:
     # return payment_list
     payment_list.append(context.asContext(
       reference="Subscriptions pre-payment",
-      # Format by hand is not a good idea probably
-      stop_date=DateTime().strftime('%d/%m/%Y'),
+      stop_date=DateTime(),
       resource_uid=currency_uid,
       total_price=price,
     ))
   else:
     payment_list.append(outstanding_amount_list[0].asContext(
       reference="Subscriptions pre-payment",
-      # Format by hand is not a good idea probably
-      stop_date=DateTime().strftime('%d/%m/%Y'),
+      stop_date=DateTime(),
       total_price=outstanting_total_price,
     ))
 

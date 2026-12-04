@@ -33,6 +33,8 @@ import unittest
 import shutil
 import tempfile
 
+import mock
+
 from six.moves.configparser import ConfigParser
 
 from slapos.slap import ComputerPartition as SlapComputerPartition
@@ -268,6 +270,31 @@ class TestSoftwareNetworkCacheSlapObject(MasterMixin, unittest.TestCase):
     self.assertIn('networkcache:shadir-ca-file=%s' % self.shadir_ca_file, command_list)
     self.assertIn('networkcache:shadir-cert-file=%s' % self.shadir_cert_file, command_list)
     self.assertIn('networkcache:shadir-key-file=%s' % self.shadir_key_file, command_list)
+
+  def test_software_install_binary_cache_archive_in_software_root(self):
+    """
+      Check that the archive from the binary cache is downloaded to a
+      temporary directory in software_root, and not in the temporary
+      directory of the system, which can be too small (tmpfs).
+    """
+    tarpath_list = []
+    def fakeDownloadNetworkCached(*args):
+      tarpath_list.append(args[5])
+      return False
+    software = Software(url='http://example.com/software.cfg',
+                        software_root=self.software_root,
+                        buildout=self.buildout,
+                        logger=logging.getLogger())
+    with mock.patch('slapos.grid.SlapObject.download_network_cached',
+                    side_effect=fakeDownloadNetworkCached):
+      software.install()
+
+    self.assertEqual(len(tarpath_list), 1)
+    cache_dir = os.path.dirname(tarpath_list[0])
+    self.assertEqual(os.path.dirname(cache_dir), self.software_root)
+    self.assertTrue(os.path.basename(cache_dir).startswith('.binary-cache-'))
+    # the temporary directory is removed after the installation
+    self.assertFalse(os.path.exists(cache_dir))
 
   def test_software_install_without_networkcache(self):
     """

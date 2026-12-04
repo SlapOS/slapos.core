@@ -190,7 +190,10 @@ class Software(object):
     Installs from buildout otherwise.
     """
     self.logger.info("Installing software release %s ...", self.url)
-    cache_dir = tempfile.mkdtemp()
+    # The archive of the software release can be bigger than the temporary
+    # directory of the system (for example a tmpfs), so use a directory of
+    # the filesystem of the software releases.
+    cache_dir = tempfile.mkdtemp(prefix='.binary-cache-', dir=self.software_root)
 
     self.check_free_space()
 

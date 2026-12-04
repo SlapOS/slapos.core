@@ -18,4 +18,3 @@ elif relation_category == 'aggregate_parent' \
 
 if project is not None:
   return project.getValidationState() != 'invalidated'
-

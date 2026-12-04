@@ -5,7 +5,6 @@ if REQUEST is not None:
 instance_tree = context
 portal = instance_tree.getPortalObject()
 person = portal.portal_membership.getAuthenticatedMember().getUserValue()
-actor = instance_tree.getDestinationSectionValue()
 Base_translateString = portal.Base_translateString
 
 redirect_error_kw = {
@@ -38,6 +37,7 @@ if request_instance_tree.getRelativeUrl() != instance_tree.getRelativeUrl():
 
 # Then, check if there is already an instance tree with this title
 # XXX copy/pasted from requestSoftwareInstance
+actor = instance_tree.getDestinationSectionValue()
 tag = "%s_%s_inProgress" % (actor.getUid(), title)
 if (portal.portal_activities.countMessageWithTag(tag) > 0):
   # The software instance is already under creation but can not be fetched from catalog

@@ -20,4 +20,3 @@ else:
 
 if project is not None:
   return project.getValidationState() != 'invalidated'
-

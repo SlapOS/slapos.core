@@ -1,6 +1,11 @@
 Changes
 =======
 
+1.27.1 (2026-12-04)
+-------------------
+
+ * slapgrid: download binary cache archives in the software root, not in /tmp
+
 1.27.0 (2026-12-03)
 -------------------
 

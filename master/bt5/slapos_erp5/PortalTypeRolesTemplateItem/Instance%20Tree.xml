@@ -1,6 +1,7 @@
 <type_roles>
   <role id='Assignee'>
    <property id='title'>Customer of the Instance Tree</property>
+   <property id='condition'>python: context.Base_hasValidProject('follow_up')</property>
    <property id='base_category_script'>ERP5Type_getSecurityCategoryFromContent</property>
    <multi_property id='categories'>local_role_group/user</multi_property>
    <multi_property id='base_category'>destination_section</multi_property>

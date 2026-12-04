@@ -250,16 +250,6 @@
       <!-- XXX TODO gadget crash if not fully loaded. Remove next wait, and fix gadget -->
       <tr>
         <td>waitForElementPresent</td>
-        <td>//input[@name='root[domain]']</td>
-        <td></td>
-      </tr>
-      <tr>
-        <td>select</td>
-        <td>//select[@name='software_type']</td>
-        <td>Custom Personal (Slave)</td>
-      </tr>
-      <tr>
-        <td>waitForElementPresent</td>
         <td>//input[@name='root[custom_domain]']</td>
         <td></td>
       </tr>

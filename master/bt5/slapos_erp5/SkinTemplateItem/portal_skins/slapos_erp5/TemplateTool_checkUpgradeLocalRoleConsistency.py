@@ -3,6 +3,12 @@ result_list = []
 
 migration_list_kw = [
   {
+    'portal_type': portal.getPortalEventTypeList(),
+    'destination__portal_type': portal.getPortalActorTypeList(),
+    'follow_up__uid': '%',
+    'destination_security_uid': None
+  },
+  {
     'portal_type': 'Instance Tree',
     'validation_state': 'archived',
     'subscription_security_uid': '%'
@@ -27,12 +33,14 @@ migration_list_kw = [
     'validation_state': 'invalidated',
     'group_security_uid': '%'
   },
-  {
-    'portal_type': 'Slave Instance',
-    'validation_state': 'validated',
-    'aggregate__uid': '%',
-    'group_security_uid': None
-  },
+  # This condition don't work exactly well, it is too wide
+  # and cannot be empty like this.
+  #{
+  #  'portal_type': 'Slave Instance',
+  #  'validation_state': 'validated',
+  #  'aggregate__uid': '%',
+  #  'group_security_uid': None
+  #},
   {
     'portal_type': 'Certificate Login',
     'parent_portal_type': ['Software Instance', 'Compute Node'],

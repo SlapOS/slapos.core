@@ -976,18 +976,34 @@ class TestInstanceTree(TestSlapOSGroupRoleSecurityMixin):
 
 
   def _test_InstanceTree_CustomerOfTheInstanceTree(self, entity):
+    project = self.addProject()
     reference = 'TESTHS-%s' % self.generateNewId()
     subscription = self.portal.instance_tree_module.newContent(
         portal_type='Instance Tree', reference=reference)
     subscription.edit(
-        destination_section_value=entity)
+        destination_section_value=entity,
+        follow_up_value=project
+    )
 
     self.assertSecurityGroup(subscription, [self.user_id, 'F-SALE*', reference,
-        entity.getUserId()], False)
+        entity.getUserId(),
+        '%s_F-PRODAGNT' % project.getReference(),
+        '%s_F-PRODMAN' % project.getReference()], False)
     self.assertRoles(subscription, reference, ['Assignee'])
     self.assertRoles(subscription, 'F-SALE*', ['Auditor'])
     self.assertRoles(subscription, entity.getUserId(), ['Assignee'])
     self.assertRoles(subscription, self.user_id, ['Owner'])
+    self.assertRoles(subscription, '%s_F-PRODMAN' % project.getReference(), ['Assignor'])
+    self.assertRoles(subscription, '%s_F-PRODAGNT' % project.getReference(), ['Auditor'])
+
+    self.tic()
+    project.invalidate()
+    self.tic()
+    self.assertSecurityGroup(subscription, [self.user_id, 'F-SALE*', reference
+                                           ], False)
+    self.assertRoles(subscription, reference, ['Assignee'])
+    self.assertRoles(subscription, self.user_id, ['Owner'])
+    self.assertRoles(subscription, 'F-SALE*', ['Auditor'])
 
   def test_InstanceTree_CustomerOfTheInstanceTree_Person(self):
     entity = self.portal.person_module.newContent(
@@ -1115,6 +1131,7 @@ class TestSoftwareInstance(TestSlapOSGroupRoleSecurityMixin):
     self.assertRoles(instance, self.user_id, ['Owner'])
 
   def _test_SoftwareInstance_CustomerOfTheInstance(self, entity):
+    project = self.addProject()
     subscription_reference = 'TESTHS-%s ' % self.generateNewId()
     subscription = self.portal.instance_tree_module.newContent(
         portal_type='Instance Tree',
@@ -1123,21 +1140,40 @@ class TestSoftwareInstance(TestSlapOSGroupRoleSecurityMixin):
 
     instance = self.portal.software_instance_module.newContent(
         portal_type='Software Instance')
-    instance.edit(specialise=subscription.getRelativeUrl())
+    instance.edit(
+      specialise=subscription.getRelativeUrl(),
+      follow_up_value=project
+    )
 
     self.assertSecurityGroup(instance, [entity.getUserId(),
-        subscription_reference, self.user_id], False)
+        subscription_reference,
+        '%s_F-PRODAGNT' % project.getReference(),
+        '%s_F-PRODMAN' % project.getReference(),
+        self.user_id], False)
     self.assertRoles(instance, entity.getUserId(), ['Assignee'])
     self.assertRoles(instance, subscription_reference, ['Assignee'])
     self.assertRoles(instance, self.user_id, ['Owner'])
+    self.assertRoles(instance, '%s_F-PRODAGNT' % project.getReference(), ['Auditor'])
+    self.assertRoles(instance, '%s_F-PRODMAN' % project.getReference(), ['Assignor'])
 
     self.tic()
     subscription.validate()
     subscription.archive()
     self.tic()
     self.assertSecurityGroup(instance, [entity.getUserId(),
+        '%s_F-PRODAGNT' % project.getReference(),
+        '%s_F-PRODMAN' % project.getReference(),
         self.user_id], False)
     self.assertRoles(instance, entity.getUserId(), ['Assignee'])
+    self.assertRoles(instance, self.user_id, ['Owner'])
+    self.assertRoles(instance, '%s_F-PRODAGNT' % project.getReference(), ['Auditor'])
+    self.assertRoles(instance, '%s_F-PRODMAN' % project.getReference(), ['Assignor'])
+
+    self.tic()
+    project.invalidate()
+    self.tic()
+
+    self.assertSecurityGroup(instance, [self.user_id], False)
     self.assertRoles(instance, self.user_id, ['Owner'])
 
   def test_SoftwareInstance_CustomerOfTheInstance_Person(self):
@@ -1213,6 +1249,7 @@ class TestSlaveInstance(TestSlapOSGroupRoleSecurityMixin):
     self.assertRoles(instance, self.user_id, ['Owner'])
 
   def _test_SlaveInstance_CustomerOfTheInstance(self, entity):
+    project = self.addProject()
     subscription_reference = 'TESTHS-%s ' % self.generateNewId()
     subscription = self.portal.instance_tree_module.newContent(
         portal_type='Instance Tree',
@@ -1221,21 +1258,41 @@ class TestSlaveInstance(TestSlapOSGroupRoleSecurityMixin):
 
     instance = self.portal.software_instance_module.newContent(
         portal_type='Slave Instance')
-    instance.edit(specialise=subscription.getRelativeUrl())
+    instance.edit(
+      specialise=subscription.getRelativeUrl(),
+      follow_up_value=project
+    )
 
-    self.assertSecurityGroup(instance, [entity.getUserId(),
-        subscription_reference, self.user_id], False)
+    self.assertSecurityGroup(instance, [
+      entity.getUserId(),
+      subscription_reference,
+      '%s_F-PRODAGNT' % project.getReference(),
+      '%s_F-PRODMAN' % project.getReference(),
+      self.user_id], False)
     self.assertRoles(instance, entity.getUserId(), ['Assignee'])
     self.assertRoles(instance, subscription_reference, ['Assignee'])
     self.assertRoles(instance, self.user_id, ['Owner'])
+    self.assertRoles(instance, '%s_F-PRODAGNT' % project.getReference(), ['Auditor'])
+    self.assertRoles(instance, '%s_F-PRODMAN' % project.getReference(), ['Assignor'])
 
     self.tic()
     subscription.validate()
     subscription.archive()
     self.tic()
-    self.assertSecurityGroup(instance, [entity.getUserId(),
-        self.user_id], False)
+    self.assertSecurityGroup(instance, [
+      entity.getUserId(),
+      '%s_F-PRODAGNT' % project.getReference(),
+      '%s_F-PRODMAN' % project.getReference(),
+      self.user_id], False)
     self.assertRoles(instance, entity.getUserId(), ['Assignee'])
+    self.assertRoles(instance, self.user_id, ['Owner'])
+    self.assertRoles(instance, '%s_F-PRODAGNT' % project.getReference(), ['Auditor'])
+    self.assertRoles(instance, '%s_F-PRODMAN' % project.getReference(), ['Assignor'])
+
+    self.tic()
+    project.invalidate()
+    self.tic()
+    self.assertSecurityGroup(instance, [self.user_id,], False)
     self.assertRoles(instance, self.user_id, ['Owner'])
 
   def test_SlaveInstance_CustomerOfTheInstance_Person(self):
@@ -1519,14 +1576,16 @@ class TestSupportRequest(TestSlapOSGroupRoleSecurityMixin):
     support_request = self.portal.getDefaultModuleValue(self.ticket_portal_type).newContent(
         portal_type=self.ticket_portal_type)
     support_request.edit(
-        destination_decision_value=person,
+        destination_decision_value=person
         )
     self.assertSecurityGroup(support_request,
-        [person.getUserId(), self.user_id, 'F-SALEAGT', 'F-SALEMAN'], False)
+        [person.getUserId(), self.user_id,
+         'F-SALEAGT', 'F-SALEMAN'], False)
     self.assertRoles(support_request, person.getUserId(), ['Auditor'])
     self.assertRoles(support_request, self.user_id, ['Owner'])
     self.assertRoles(support_request, 'F-SALEMAN', ['Assignor'])
     self.assertRoles(support_request, 'F-SALEAGT', ['Assignee'])
+
 
   def test_SupportRequest_Customer_Workgroup(self):
     workgroup = self.portal.workgroup_module.newContent(
@@ -1535,14 +1594,16 @@ class TestSupportRequest(TestSlapOSGroupRoleSecurityMixin):
     support_request = self.portal.getDefaultModuleValue(self.ticket_portal_type).newContent(
         portal_type=self.ticket_portal_type)
     support_request.edit(
-        destination_decision_value=workgroup,
+        destination_decision_value=workgroup
         )
     self.assertSecurityGroup(support_request,
-        [workgroup.getUserId(), self.user_id, 'F-SALEAGT', 'F-SALEMAN'], False)
+        [workgroup.getUserId(),
+         self.user_id, 'F-SALEAGT', 'F-SALEMAN'], False)
     self.assertRoles(support_request, workgroup.getUserId(), ['Auditor'])
     self.assertRoles(support_request, self.user_id, ['Owner'])
     self.assertRoles(support_request, 'F-SALEMAN', ['Assignor'])
     self.assertRoles(support_request, 'F-SALEAGT', ['Assignee'])
+
 
   def test_SupportRequest_SourceProject(self):
     project = self.addProject()

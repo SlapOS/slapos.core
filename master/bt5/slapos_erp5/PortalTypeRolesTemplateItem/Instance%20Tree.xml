@@ -1,13 +1,14 @@
 <type_roles>
   <role id='Assignee'>
    <property id='title'>Customer of the Instance Tree</property>
+   <property id='condition'>python: context.Base_hasValidProject('follow_up')</property>
    <property id='base_category_script'>ERP5Type_getSecurityCategoryFromContent</property>
    <multi_property id='categories'>local_role_group/user</multi_property>
    <multi_property id='base_category'>destination_section</multi_property>
   </role>
   <role id='Auditor'>
    <property id='title'>Project Production Agent</property>
-   <property id='condition'>python: context.getFollowUp("") != "" and context.getFollowUpValue().getValidationState() != "invalidated"</property>
+   <property id='condition'>python: context.Base_hasValidProject('follow_up')</property>
    <property id='base_category_script'>ERP5Type_getSecurityCategoryFromContent</property>
    <multi_property id='categories'>local_role_group/project</multi_property>
    <multi_property id='category'>function/production/agent</multi_property>
@@ -15,7 +16,7 @@
   </role>
   <role id='Assignor'>
    <property id='title'>Project Production Manager</property>
-   <property id='condition'>python: context.getFollowUp("") != "" and context.getFollowUpValue().getValidationState() != "invalidated"</property>
+   <property id='condition'>python: context.Base_hasValidProject('follow_up')</property>
    <property id='base_category_script'>ERP5Type_getSecurityCategoryFromContent</property>
    <multi_property id='categories'>local_role_group/project</multi_property>
    <multi_property id='category'>function/production/manager</multi_property>

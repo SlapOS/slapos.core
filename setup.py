@@ -1,8 +1,25 @@
-from setuptools import setup, find_namespace_packages
+from setuptools import setup
 from shutil import copyfile
 import glob
 import os
 import sys
+
+if sys.version_info[0] < 3:
+    from setuptools import PEP420PackageFinder
+    find_namespace_packages = PEP420PackageFinder.find
+else:
+    from setuptools import find_namespace_packages
+
+packages = find_namespace_packages(include=['slapos', 'slapos.*'])
+if sys.version_info[0] < 3:
+    here = os.path.dirname(os.path.abspath(__file__))
+    for pkg in packages:
+        if pkg == 'slapos.tests.test_slapproxy':
+            continue
+        pkg_dir = os.path.join(here, *pkg.split('.'))
+        init = os.path.join(pkg_dir, '__init__.py')
+        if not os.path.exists(init):
+            open(init, 'w').write("__import__('pkg_resources').declare_namespace(__name__)\n")
 
 from slapos.version import version
 name = 'slapos.core'
@@ -52,7 +69,7 @@ setup(name=name,
       license='GPLv3',
       url='https://slapos.nexedi.com/',
       author='VIFIB',
-      packages=find_namespace_packages(include=['slapos', 'slapos.*']),
+      packages=packages,
       include_package_data=True,
       install_requires=[
           'Flask>=1.1.2', # used by proxy

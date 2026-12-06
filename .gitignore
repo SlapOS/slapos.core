@@ -14,3 +14,5 @@ CLAUDE.md
 /*.egg
 /slapos.core.dist-info/
 
+# Generated on Python 2 when setup.py is loaded
+/slapos/__init__.py

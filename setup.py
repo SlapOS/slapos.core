@@ -4,6 +4,14 @@ import glob
 import os
 import sys
 
+packages = find_namespace_packages()
+if sys.version_info[0] < 3:
+    here = os.path.dirname(os.path.abspath(__file__))
+    for pkg in packages:
+        init = os.path.join(here, *pkg.split('.'), '__init__.py')
+        if not os.path.exists(init):
+            open(init, 'w').write("__import__('pkg_resources').declare_namespace(__name__)\n")
+
 from slapos.version import version
 name = 'slapos.core'
 long_description = open("README.rst").read() + "\n" + \
@@ -52,7 +60,7 @@ setup(name=name,
       license='GPLv3',
       url='https://slapos.nexedi.com/',
       author='VIFIB',
-      packages=find_namespace_packages(),
+      packages=packages,
       include_package_data=True,
       install_requires=[
           'Flask>=1.1.2', # used by proxy

@@ -1,4 +1,4 @@
-from setuptools import setup, find_packages
+from setuptools import setup, find_namespace_packages
 from shutil import copyfile
 import glob
 import os
@@ -52,8 +52,7 @@ setup(name=name,
       license='GPLv3',
       url='https://slapos.nexedi.com/',
       author='VIFIB',
-      namespace_packages=['slapos'],
-      packages=find_packages(),
+      packages=find_namespace_packages(),
       include_package_data=True,
       install_requires=[
           'Flask>=1.1.2', # used by proxy

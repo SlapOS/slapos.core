@@ -61,4 +61,20 @@ portal.portal_catalog.searchAndActivate(
   method_id='updateLocalRolesOnSecurityGroups'
 )
 
+after_tag = tag
+tag = "%s-user-project" % (base_tag)
+
+portal.portal_catalog.searchAndActivate(
+  portal_type=('Assignment Request', 'Support Request', 'Instance Tree',
+               'Software Instance', 'Slave Instance'),
+  user_security_uid='%',
+  activate_kw={'tag': tag, 'priority': 5},
+  query=ComplexQuery(
+    SimpleQuery(follow_up__validation_state='invalidated'),
+    SimpleQuery(source_project__validation_state='invalidated'),
+    SimpleQuery(destination_project__validation_state='invalidated'),
+  logical_operator="OR"),
+  method_id='updateLocalRolesOnSecurityGroups'
+)
+
 context.activate(after_tag=tag).getId()

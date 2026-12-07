@@ -7,5 +7,4 @@ if aggregate_value.getPortalType() == "Instance Tree":
     'InstanceTree_viewCreateDirectDepositPaymentTransactionOnSlaposPanelDialog'
   )
 
-return web_site.restrictedTraverse('accounting_module').Base_renderForm(
-  "AccountingTransactionModule_viewCreateExternalPaymentTransactionOnSlaposPanelDialog")
+raise NotImplementedError('Unsupported subscribed item: %s' % aggregate_value.getPortalType())

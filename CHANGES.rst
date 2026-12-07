@@ -1,6 +1,11 @@
 Changes
 =======
 
+1.27.2 (2026-12-07)
+-------------------
+
+ * testing: serve the software release from an URL only when the URL server is available
+
 1.27.1 (2026-12-04)
 -------------------
 

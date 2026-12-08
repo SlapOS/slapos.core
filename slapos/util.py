@@ -187,7 +187,8 @@ def sqlite_connect(dburi, timeout=None, isolation_level=None):
   
   connect_kw['isolation_level'] = isolation_level
   conn = sqlite3.connect(dburi, **connect_kw)
-  conn.text_factory = str       # allow 8-bit strings
+  if six.PY2:
+    conn.text_factory = str       # allow 8-bit strings
   return conn
 
 # The 3 functions below were imported from re6st:

@@ -130,6 +130,9 @@ for software_installation in portal.portal_catalog(
       validation_state='validated',
       sort_on=(('creation_date', 'DESC'),)
     ):
+  if software_installation.getSlapState() == 'destroy_requested':
+    # This will be dropped at some point
+    continue
   si_dict = software_installation.getAccessStatus()
   if software_installation.getCreationDate() > software_installation_tolerance or \
      si_dict.get("no_data", None) == 1 or \

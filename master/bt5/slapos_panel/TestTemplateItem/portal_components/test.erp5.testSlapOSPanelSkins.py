@@ -644,9 +644,11 @@ class TestRegularisationRequest_getInvoiceList(SlapOSTestCaseMixin):
 
     reg_a = self.portal.regularisation_request_module.newContent(
         portal_type='Regularisation Request',
+        destination_section_value=person_a,
         destination_value=person_a)
     reg_b = self.portal.regularisation_request_module.newContent(
         portal_type='Regularisation Request',
+        destination_section_value=person_b,
         destination_value=person_b)
 
     with TemporaryAlarmScript(self.portal, 'Base_reindexAndSenseAlarm',
@@ -674,6 +676,7 @@ class TestRegularisationRequest_getInvoiceList(SlapOSTestCaseMixin):
 
     reg_request = self.portal.regularisation_request_module.newContent(
         portal_type='Regularisation Request',
+        destination_section_value=person,
         destination_value=person)
 
     with TemporaryAlarmScript(self.portal, 'Base_reindexAndSenseAlarm',
@@ -693,6 +696,7 @@ class TestRegularisationRequest_getInvoiceList(SlapOSTestCaseMixin):
 
     reg_request = self.portal.regularisation_request_module.newContent(
         portal_type='Regularisation Request',
+        destination_section_value=person,
         destination_value=person)
 
     with TemporaryAlarmScript(self.portal, 'Base_reindexAndSenseAlarm',
@@ -712,6 +716,7 @@ class TestRegularisationRequest_getInvoiceList(SlapOSTestCaseMixin):
 
     reg_request = self.portal.regularisation_request_module.newContent(
         portal_type='Regularisation Request',
+        destination_section_value=person,
         destination_value=person)
 
     with TemporaryAlarmScript(self.portal, 'Base_reindexAndSenseAlarm',

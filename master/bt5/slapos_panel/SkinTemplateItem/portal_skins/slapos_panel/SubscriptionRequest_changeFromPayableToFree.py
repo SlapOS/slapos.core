@@ -46,6 +46,8 @@ try:
     trade_condition_type=trade_condition_type
   )
 except AssertionError:
+  if is_second_run:
+    raise
   current_trade_condition = None
 else:
   current_trade_condition = subscription_change_request.getSpecialiseValue()
@@ -63,7 +65,7 @@ if (current_trade_condition is None) and (not is_second_run):
   new_sale_trade_condition = portal.sale_trade_condition_module.newContent(
     portal_type='Sale Trade Condition',
     specialise_value=specialise_trade_condition,
-    title='%s for %s' % (previous_title, actor.getTitle()),
+    title='%s for %s (manual)' % (previous_title, actor.getTitle()),
     destination_value=actor,
     destination_section_value=entity,
     source_project=subscription_request.getSourceProject(),

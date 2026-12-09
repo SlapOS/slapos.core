@@ -30,10 +30,11 @@ if item.getPortalType() == 'Project':
 else:
   project = subscription_request.getSourceProjectValue()
 
-customer = subscription_request.getDestinationValue()
+actor = subscription_request.getDestinationValue()
+entity = subscription_request.getDestinationSectionValue()
 try:
   subscription_change_request = subscription_request.getResourceValue().Resource_createSubscriptionRequest(
-    customer,
+    actor,
     # [software_type, software_release],
     subscription_request.getVariationCategoryList(),
     project,
@@ -62,9 +63,9 @@ if (current_trade_condition is None) and (not is_second_run):
   new_sale_trade_condition = portal.sale_trade_condition_module.newContent(
     portal_type='Sale Trade Condition',
     specialise_value=specialise_trade_condition,
-    title='%s for %s' % (previous_title, customer.getTitle()),
-    destination_value=customer,
-    destination_section_value=customer,
+    title='%s for %s' % (previous_title, actor.getTitle()),
+    destination_value=actor,
+    destination_section_value=entity,
     source_project=subscription_request.getSourceProject(),
     source=subscription_request.getSource(),
     price_currency=subscription_request.getPriceCurrency(),
@@ -83,14 +84,14 @@ if (current_trade_condition is None) and (not is_second_run):
     return new_sale_trade_condition
   return new_sale_trade_condition.Base_redirect(keep_items=keep_items)
 
-elif (current_trade_condition.getDestination() == customer.getRelativeUrl()) and \
+elif (current_trade_condition.getDestination() == actor.getRelativeUrl()) and \
   (current_trade_condition.getSourceSection(None) is None):
   # There is already a manual trade condition
   # without any source section (free)
   new_sale_trade_condition = current_trade_condition
 
   subscription_change_request = subscription_request.getResourceValue().Resource_createSubscriptionRequest(
-    customer,
+    actor,
     # [software_type, software_release],
     subscription_request.getVariationCategoryList(),
     project,

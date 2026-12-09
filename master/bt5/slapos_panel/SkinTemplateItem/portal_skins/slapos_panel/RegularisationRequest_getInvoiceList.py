@@ -1,24 +1,13 @@
 portal = context.getPortalObject()
+ticket = context
 
-entity = context.getDestinationValue()
-if not entity:
-  return []
+actor_relative_url = ticket.getDestination()
+entity_relative_url = ticket.getDestinationSection()
+price_currency_uid = ticket.getPriceCurrencyUid()
 
-ledger_uid = portal.portal_categories.ledger.automated.getUid()
+with portal.ERP5Site_createShadowUserContextManager():
+  if not entity_relative_url:
+    return []
+  entity = portal.restrictedTraverse(entity_relative_url)
 
-# Two-call pattern: first call (without section_uid/resource_uid) returns
-# aggregates grouped by (mirror_section, resource). The second call, made per
-# aggregate with explicit section_uid and resource_uid, disables that grouping
-# and returns one entry per individual unpaid invoice.
-result = []
-for aggregate in entity.Entity_getOutstandingAmountList(
-    ledger_uid=ledger_uid,
-    group_by_node=False,
-):
-  result.extend(entity.Entity_getOutstandingAmountList(
-      ledger_uid=ledger_uid,
-      section_uid=aggregate.section_uid,
-      resource_uid=aggregate.resource_uid,
-      group_by_node=False,
-  ))
-return result
+  return [x for x in entity.Entity_getOutstandingInvoiceList() if ((x.getDestination() == actor_relative_url) and (x.getPriceCurrencyUid() == price_currency_uid))]

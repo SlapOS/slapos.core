@@ -345,6 +345,55 @@ class TestSlapOSCoreInstanceSlapInterfaceWorkflow(SlapOSTestCaseMixin):
     # requesting with destroyed state shall not create new instance
     self.assertEqual(None, requested_instance)
 
+  def test_request_existing_destroyed_state(self):
+    request_kw = self.request_kw.copy()
+    # in order to have unique requested title
+    request_kw['software_title'] = self.generateNewSoftwareTitle()
+    request_kw['state'] = 'started'
+
+    # create a new requested instance
+    self.software_instance.requestInstance(**request_kw)
+    requested_instance = self.software_instance.REQUEST.get(
+        'request_instance')
+    self.assertNotEqual(None, requested_instance)
+
+    self.tic()
+
+    # destroy it
+    request_kw['state'] = 'destroyed'
+    self.software_instance.requestInstance(**request_kw)
+    destroyed_requested_instance = self.software_instance.REQUEST.get(
+        'request_instance')
+    self.assertEqual(None, destroyed_requested_instance)
+    self.assertEqual(requested_instance.getValidationState(),
+                     'validated')
+    self.assertEqual(requested_instance.getSlapState(),
+                     'destroy_requested')
+
+    # invalidate it by alarm
+    self.tic()
+    self.assertEqual(requested_instance.getValidationState(),
+                     'invalidated')
+    self.assertEqual(requested_instance.getSlapState(),
+                     'destroy_requested')
+
+    # and finally, request a new one
+    request_kw['state'] = 'started'
+    self.software_instance.requestInstance(**request_kw)
+    final_requested_instance = self.software_instance.REQUEST.get(
+        'request_instance')
+    self.assertNotEqual(None, final_requested_instance)
+    self.assertNotEqual(requested_instance.getRelativeUrl(),
+                        final_requested_instance.getRelativeUrl())
+    self.assertEqual(final_requested_instance.getValidationState(),
+                     'validated')
+    self.assertEqual(final_requested_instance.getSlapState(),
+                     'start_requested')
+    self.assertSameSet(self.software_instance.getSuccessorSet(),
+                     set([requested_instance.getRelativeUrl(),
+                          final_requested_instance.getRelativeUrl()]))
+    self.tic()
+
   def test_request_two_different(self):
     request_kw = self.request_kw.copy()
     # in order to have unique requested title

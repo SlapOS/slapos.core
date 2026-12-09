@@ -27,8 +27,8 @@ class TestSlapOSAccountingScenario(TestSlapOSVirtualMasterScenarioMixin):
     # 1 subscription requests
     self.assertRelatedObjectCount(project, 7)
 
-    self.assertFalse(owner_person.Entity_hasOutstandingAmount(include_planned=True))
-    self.assertFalse(owner_person.Entity_hasOutstandingAmount())
+    self.assertEqual(len(owner_person.Entity_getOutstandingAmountList(include_planned=True)), 0)
+    self.assertEqual(len(owner_person.Entity_getOutstandingAmountList()), 0)
     self.assertEqual(project.getValidationState(), "validated")
     subscription_request = self.portal.portal_catalog.getResultValue(
       portal_type="Subscription Request",
@@ -47,11 +47,10 @@ class TestSlapOSAccountingScenario(TestSlapOSVirtualMasterScenarioMixin):
       payment_transaction.stop()
       self.tic()
 
-    self.assertTrue(owner_person.Entity_hasOutstandingAmount(include_planned=True))
     amount_list = owner_person.Entity_getOutstandingAmountList(include_planned=True)
     self.assertEqual(len(amount_list), 1)
     self.assertAlmostEqual(amount_list[0].total_price, 24.192)
-    self.assertFalse(owner_person.Entity_hasOutstandingAmount())
+    self.assertEqual(len(owner_person.Entity_getOutstandingAmountList()), 0)
     self.assertEqual(subscription_request.getSimulationState(), "invalidated")
     open_sale_order = self.portal.portal_catalog.getResultValue(
       portal_type="Open Sale Order Line",
@@ -89,11 +88,9 @@ class TestSlapOSAccountingScenario(TestSlapOSVirtualMasterScenarioMixin):
       self.portal.portal_alarms.update_open_order_simulation.activeSense()
       self.tic()
 
-    self.assertTrue(owner_person.Entity_hasOutstandingAmount(include_planned=True))
     amount_list = owner_person.Entity_getOutstandingAmountList(include_planned=True)
     self.assertEqual(len(amount_list), 1)
     self.assertAlmostEqual(amount_list[0].total_price, 175.392)
-    self.assertTrue(owner_person.Entity_hasOutstandingAmount())
     amount_list = owner_person.Entity_getOutstandingAmountList()
     self.assertEqual(len(amount_list), 1)
     self.assertAlmostEqual(amount_list[0].total_price, 124.992)
@@ -125,11 +122,9 @@ class TestSlapOSAccountingScenario(TestSlapOSVirtualMasterScenarioMixin):
       payment_transaction.stop()
       self.assertAlmostEqual(payment_transaction.AccountingTransaction_getTotalCredit(), 74.592)
       self.tic()
-      self.assertTrue(owner_person.Entity_hasOutstandingAmount(include_planned=True))
       amount_list = owner_person.Entity_getOutstandingAmountList(include_planned=True)
       self.assertEqual(len(amount_list), 1)
       self.assertEqual(amount_list[0].total_price, 100.8)
-      self.assertTrue(owner_person.Entity_hasOutstandingAmount())
       amount_list = owner_person.Entity_getOutstandingAmountList()
       self.assertEqual(len(amount_list), 1)
       self.assertEqual(amount_list[0].total_price, 50.4)
@@ -151,11 +146,9 @@ class TestSlapOSAccountingScenario(TestSlapOSVirtualMasterScenarioMixin):
       payment_transaction.stop()
       self.assertEqual(payment_transaction.AccountingTransaction_getTotalCredit(), 50.4)
       self.tic()
-      self.assertTrue(owner_person.Entity_hasOutstandingAmount(include_planned=True))
       amount_list = owner_person.Entity_getOutstandingAmountList(include_planned=True)
       self.assertEqual(len(amount_list), 1)
       self.assertEqual(amount_list[0].total_price, 50.4)
-      self.assertFalse(owner_person.Entity_hasOutstandingAmount())
       amount_list = owner_person.Entity_getOutstandingAmountList()
       self.assertEqual(len(amount_list), 0)
       # Ensure no unexpected object has been created
@@ -392,8 +385,8 @@ class TestSlapOSAccountingScenario(TestSlapOSVirtualMasterScenarioMixin):
     # 1 subscription requests
     self.assertRelatedObjectCount(project, 7)
 
-    self.assertFalse(owner_person.Entity_hasOutstandingAmount(include_planned=True))
-    self.assertFalse(owner_person.Entity_hasOutstandingAmount())
+    self.assertEqual(len(owner_person.Entity_getOutstandingAmountList(include_planned=True)), 0)
+    self.assertEqual(len(owner_person.Entity_getOutstandingAmountList()), 0)
     self.assertEqual(project.getValidationState(), "validated")
     subscription_request = self.portal.portal_catalog.getResultValue(
       portal_type="Subscription Request",
@@ -412,11 +405,10 @@ class TestSlapOSAccountingScenario(TestSlapOSVirtualMasterScenarioMixin):
       payment_transaction.stop()
       self.tic()
 
-    self.assertTrue(owner_person.Entity_hasOutstandingAmount(include_planned=True))
     amount_list = owner_person.Entity_getOutstandingAmountList(include_planned=True)
     self.assertEqual(len(amount_list), 1)
     self.assertAlmostEqual(amount_list[0].total_price, 24.192)
-    self.assertFalse(owner_person.Entity_hasOutstandingAmount())
+    self.assertEqual(len(owner_person.Entity_getOutstandingAmountList()), 0)
     self.assertEqual(subscription_request.getSimulationState(), "invalidated")
     open_sale_order = self.portal.portal_catalog.getResultValue(
       portal_type="Open Sale Order Line",
@@ -459,11 +451,9 @@ class TestSlapOSAccountingScenario(TestSlapOSVirtualMasterScenarioMixin):
     self.portal.portal_alarms.slapos_stop_confirmed_aggregated_sale_invoice_transaction.activeSense()
     self.tic()
 
-    self.assertTrue(owner_person.Entity_hasOutstandingAmount(include_planned=True))
     amount_list = owner_person.Entity_getOutstandingAmountList(include_planned=True)
     self.assertEqual(len(amount_list), 1)
     self.assertAlmostEqual(amount_list[0].total_price, 24.192)
-    self.assertTrue(owner_person.Entity_hasOutstandingAmount())
     amount_list = owner_person.Entity_getOutstandingAmountList()
     self.assertEqual(len(amount_list), 1)
     self.assertAlmostEqual(amount_list[0].total_price, 24.192)
@@ -499,10 +489,8 @@ class TestSlapOSAccountingScenario(TestSlapOSVirtualMasterScenarioMixin):
     self.logout()
     self.login()
 
-    self.assertFalse(owner_person.Entity_hasOutstandingAmount(include_planned=True))
     amount_list = owner_person.Entity_getOutstandingAmountList(include_planned=True)
     self.assertEqual(len(amount_list), 0)
-    self.assertFalse(owner_person.Entity_hasOutstandingAmount())
     amount_list = owner_person.Entity_getOutstandingAmountList()
     self.assertEqual(len(amount_list), 0)
     self.assertTrue(first_invoice.SaleInvoiceTransaction_isLettered())
@@ -535,8 +523,8 @@ class TestSlapOSAccountingScenario(TestSlapOSVirtualMasterScenarioMixin):
     # 1 subscription requests
     self.assertRelatedObjectCount(project, 7)
 
-    self.assertFalse(owner_person.Entity_hasOutstandingAmount(include_planned=True))
-    self.assertFalse(owner_person.Entity_hasOutstandingAmount())
+    self.assertEqual(len(owner_person.Entity_getOutstandingAmountList(include_planned=True)), 0)
+    self.assertEqual(len(owner_person.Entity_getOutstandingAmountList()), 0)
     self.assertEqual(project.getValidationState(), "validated")
     subscription_request = self.portal.portal_catalog.getResultValue(
       portal_type="Subscription Request",
@@ -555,11 +543,10 @@ class TestSlapOSAccountingScenario(TestSlapOSVirtualMasterScenarioMixin):
       payment_transaction.stop()
       self.tic()
 
-    self.assertTrue(owner_person.Entity_hasOutstandingAmount(include_planned=True))
     amount_list = owner_person.Entity_getOutstandingAmountList(include_planned=True)
     self.assertEqual(len(amount_list), 1)
     self.assertAlmostEqual(amount_list[0].total_price, 48.888)
-    self.assertFalse(owner_person.Entity_hasOutstandingAmount())
+    self.assertEqual(len(owner_person.Entity_getOutstandingAmountList()), 0)
     self.assertEqual(subscription_request.getSimulationState(), "invalidated")
     open_sale_order = self.portal.portal_catalog.getResultValue(
       portal_type="Open Sale Order Line",
@@ -602,11 +589,9 @@ class TestSlapOSAccountingScenario(TestSlapOSVirtualMasterScenarioMixin):
     self.portal.portal_alarms.slapos_stop_confirmed_aggregated_sale_invoice_transaction.activeSense()
     self.tic()
 
-    self.assertTrue(owner_person.Entity_hasOutstandingAmount(include_planned=True))
     amount_list = owner_person.Entity_getOutstandingAmountList(include_planned=True)
     self.assertEqual(len(amount_list), 1)
     self.assertAlmostEqual(amount_list[0].total_price, 48.888)
-    self.assertTrue(owner_person.Entity_hasOutstandingAmount())
     amount_list = owner_person.Entity_getOutstandingAmountList()
     self.assertEqual(len(amount_list), 1)
     self.assertAlmostEqual(amount_list[0].total_price, 48.888)
@@ -643,10 +628,8 @@ class TestSlapOSAccountingScenario(TestSlapOSVirtualMasterScenarioMixin):
     self.logout()
     self.login()
 
-    self.assertFalse(owner_person.Entity_hasOutstandingAmount(include_planned=True))
     amount_list = owner_person.Entity_getOutstandingAmountList(include_planned=True)
     self.assertEqual(len(amount_list), 0)
-    self.assertFalse(owner_person.Entity_hasOutstandingAmount())
     amount_list = owner_person.Entity_getOutstandingAmountList()
     self.assertEqual(len(amount_list), 0)
     self.assertTrue(first_invoice.SaleInvoiceTransaction_isLettered())

@@ -105,14 +105,6 @@ def string_escape(value):
 
 class SlapOSTestCaseMixin(testSlapOSMixin):
 
-  expected_html_payzen_redirect_page = None
-
-  # Define few expected defaults
-  expected_invoice_en_notification_message = 'A new invoice has been generated'
-
-  # W/o notification messages the default is send message in english
-  expected_invoice_zh_notification_message = 'A new invoice has been generated'
-
   # Allow customize extra bt5 and modules available on the deployed setup
   _custom_additional_bt5_list = []
 

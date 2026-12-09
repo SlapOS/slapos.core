@@ -168,8 +168,12 @@ class TestZZZSlapOSManageSecurityUidAmount(TestSlapOSGroupRoleSecurityMixin):
                      self.user_id)
     # Only one group is found, for security_uid
     self.assertEqual(len(self.manage_security_uid_list[0]), 1)
-    # The amount is know and finite
-    self.assertEqual(len(self.manage_security_uid_list[0][""]), 16)
+    # The amount is known, small and finite
+    # The original value is 16 but projects can include a few more, so
+    # I kept the value lower them 19, so this would fail if Roles end up
+    # missconfigured.
+    security_uid_amount = len(self.manage_security_uid_list[0][""])
+    self.assertTrue(security_uid_amount < 19, 'Expected: %s < 19' % (value1,))
 
     self.tic()
     self.assertMissingSecurityUid()

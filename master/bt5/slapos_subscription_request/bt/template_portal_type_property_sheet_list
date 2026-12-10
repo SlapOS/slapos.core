@@ -6,6 +6,7 @@ Subscription Change Request | Person
 Subscription Change Request | Price
 Subscription Change Request | Reference
 Subscription Change Request | SlapOSSaleProfileConstraint
+Subscription Change Request | SlapOSSubscriptionRequest
 Subscription Change Request | SlapOSSubscriptionRequestConstraint
 Subscription Change Request | Task
 Subscription Change Request | Url
@@ -19,6 +20,7 @@ Subscription Request | Price
 Subscription Request | Reference
 Subscription Request | SlapOSLedgerConstraint
 Subscription Request | SlapOSSaleProfileConstraint
+Subscription Request | SlapOSSubscriptionRequest
 Subscription Request | SlapOSSubscriptionRequestConstraint
 Subscription Request | Task
 Subscription Request | Url

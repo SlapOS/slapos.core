@@ -8,6 +8,7 @@
   <item>Price</item>
   <item>Reference</item>
   <item>SlapOSSaleProfileConstraint</item>
+  <item>SlapOSSubscriptionRequest</item>
   <item>SlapOSSubscriptionRequestConstraint</item>
   <item>Task</item>
   <item>Url</item>
@@ -23,6 +24,7 @@
   <item>Reference</item>
   <item>SlapOSLedgerConstraint</item>
   <item>SlapOSSaleProfileConstraint</item>
+  <item>SlapOSSubscriptionRequest</item>
   <item>SlapOSSubscriptionRequestConstraint</item>
   <item>Task</item>
   <item>Url</item>

@@ -16,6 +16,7 @@ support_request = project.Project_createTicketWithCausality(
   'Support Request',
   error_dict['ticket_title'],
   error_dict['ticket_description'],
+  monitor_service=error_dict['monitor_service'],
   causality=context.getRelativeUrl(),
   destination_decision=project.getDestination()
 )

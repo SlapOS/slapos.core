@@ -126,6 +126,7 @@ Subscription Request Module | slapos_panel_view
 Subscription Request | add_slapos_event
 Subscription Request | change_slapos_submitted_price
 Subscription Request | jump_pay_my_slapos_sale_invoice_transaction
+Subscription Request | skip_slapos_deposit_check
 Subscription Request | slapos_panel_view
 Support Request Module | slapos_panel_view
 Support Request Module | slapos_panel_view_my_rss_feed_link

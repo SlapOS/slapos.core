@@ -738,3 +738,73 @@ class TestRegularisationRequest_getInvoiceList(SlapOSTestCaseMixin):
     result = reg_request.RegularisationRequest_getInvoiceList()
     self.assertEqual(result, [])
 
+
+class TestSubscriptionRequest_skipDepositCheck(SlapOSTestCaseMixin):
+
+  def createDraftSubscriptionRequest(self):
+    project = self.addProject()
+    person_a = self.makePerson(project)
+    person_b = self.makePerson(project)
+    subscription_request = self.portal.subscription_request_module.newContent(
+      portal_type='Subscription Request',
+      start_date=DateTime(),
+      # Copy all other properties
+      quantity=98,
+      quantity_unit='time/year',
+      price=99,
+      price_currency='currency_module/EUR',
+      resource='service_module/slapos_compute_node_subscription',
+      ledger='automated',
+      source_value=person_a,
+      source_section_value=person_a,
+      source_decision_value=person_a,
+      source_project_value=project,
+      destination_value=person_b,
+      destination_section_value=person_b,
+      destination_decision_value=person_b,
+    )
+    return subscription_request
+
+  def test_SubscriptionRequest_skipDepositCheck_notSubmitted(self):
+    subscription_request = self.createDraftSubscriptionRequest()
+    self.assertRaises(
+      ValueError,
+      subscription_request.SubscriptionRequest_skipDepositCheck
+    )
+
+  def test_SubscriptionRequest_skipDepositCheck_withoutCheck(self):
+    subscription_request = self.createDraftSubscriptionRequest()
+    subscription_request.edit(deposit_check_needed=False)
+    subscription_request.submit()
+    self.assertRaises(
+      ValueError,
+      subscription_request.SubscriptionRequest_skipDepositCheck
+    )
+
+  def test_SubscriptionRequest_skipDepositCheck_ok(self):
+    subscription_request = self.createDraftSubscriptionRequest()
+    subscription_request.submit()
+    change_request = subscription_request.SubscriptionRequest_skipDepositCheck()
+
+    self.assertEqual(change_request.getPortalType(), 'Subscription Change Request')
+    self.assertEqual(change_request.getCausality(), subscription_request.getRelativeUrl())
+    self.assertEqual(change_request.isDepositCheckNeeded(), False)
+
+    self.assertEqual(change_request.getPrice(), subscription_request.getPrice())
+    self.assertEqual(change_request.getPriceCurrency(), subscription_request.getPriceCurrency())
+    self.assertEqual(change_request.getSource(), subscription_request.getSource())
+    self.assertEqual(change_request.getSourceSection(), subscription_request.getSourceSection())
+    self.assertEqual(change_request.getSourceDecision(), subscription_request.getSourceDecision())
+    self.assertEqual(change_request.getSourceProject(), subscription_request.getSourceProject())
+    self.assertEqual(change_request.getDestination(), subscription_request.getDestination())
+    self.assertEqual(change_request.getDestinationSection(), subscription_request.getDestinationSection())
+    self.assertEqual(change_request.getDestinationDecision(), subscription_request.getDestinationDecision())
+    self.assertEqual(change_request.getDestinationProject(), subscription_request.getDestinationProject())
+    self.assertEqual(change_request.getResource(), subscription_request.getResource())
+    self.assertEqual(change_request.getAggregate(), subscription_request.getAggregate())
+    self.assertEqual(change_request.getVariationCategoryList(), subscription_request.getVariationCategoryList())
+    self.assertEqual(change_request.getQuantity(), subscription_request.getQuantity())
+    self.assertEqual(change_request.getQuantityUnit(), subscription_request.getQuantityUnit())
+    self.assertEqual(change_request.getLedger(), subscription_request.getLedger())
+    self.assertEqual(change_request.getSpecialise(), subscription_request.getSpecialise())
+

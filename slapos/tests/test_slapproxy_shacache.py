@@ -879,7 +879,9 @@ class TestExternalShacache(unittest.TestCase):
         'test-key-noauth',
         urlmd5='test',
         file_name='test.bin')
-    self.assertIn(ctx.exception.code, (403, 401, 302))
+    # The server refuses the upload, or redirects the POST to the login
+    # form with 303.
+    self.assertIn(ctx.exception.code, (401, 403, 303))
 
 
 if __name__ == '__main__':

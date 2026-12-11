@@ -34,6 +34,7 @@ Please destroyed them, or request them from another parent instance.
     'Support Request',
     ticket_title,
     ticket_description,
+    monitor_service=portal.service_module.slapos_crm_monitoring_instance_instance_tree_garbage_collect.getRelativeUrl(),
     causality=instance_tree_relative_url,
     destination_decision=instance_tree.getDestinationSection()
   )

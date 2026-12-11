@@ -94,6 +94,7 @@ support_request = project.Project_createTicketWithCausality(
   'Support Request',
   ticket_title,
   ticket_description,
+  monitor_service=portal.service_module.slapos_crm_monitoring_node_stale.getRelativeUrl(),
   causality=compute_node.getRelativeUrl(),
   destination_decision=project.getDestination()
 )
@@ -104,9 +105,6 @@ if support_request is not None:
     portal.service_module.slapos_crm_information.getRelativeUrl(),
     ticket_description,
     content_type='text/plain',
-    #notification_message=error_dict['notification_message_reference'],
-    #language=XXX,
-    #substitution_method_parameter_dict=error_dict
   )
   support_request.reindexObject(activate_kw=activate_kw)
   event.reindexObject(activate_kw=activate_kw)

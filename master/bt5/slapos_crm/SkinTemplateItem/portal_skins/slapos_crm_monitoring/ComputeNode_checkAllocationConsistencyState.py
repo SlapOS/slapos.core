@@ -66,6 +66,7 @@ for non_consistent_node_relative_url in all_node_error_dict:
     ticket_portal_type,
     error_dict['ticket_title'],
     error_dict['ticket_description'],
+    monitor_service=portal.service_module.slapos_crm_monitoring_node_missing_allocation_supplies.getRelativeUrl(),
     causality=non_consistent_node.getRelativeUrl(),
     destination_decision=project.getDestination()
   )

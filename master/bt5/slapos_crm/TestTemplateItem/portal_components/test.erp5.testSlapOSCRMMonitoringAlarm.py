@@ -470,6 +470,7 @@ class TestSlapOSCrmMonitoringCheckAllocationConsistencyState(TestSlapOSCrmMonito
       title = "checkAllocationConsistencyState %s" % self.generateNewId()
       support_request = project.Project_createTicketWithCausality(
         "Support Request", title, title,
+        monitor_service=portal.service_module.slapos_crm_monitoring_node_missing_allocation_supplies.getRelativeUrl(),
         causality=compute_node.getRelativeUrl(),
         destination_decision=project.getDestination()
       )

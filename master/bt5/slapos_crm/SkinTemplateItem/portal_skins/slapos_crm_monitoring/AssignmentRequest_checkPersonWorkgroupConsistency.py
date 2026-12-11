@@ -45,13 +45,14 @@ if conflicting_assignment_request_list:
 
   Thanks in advance.
   """ % (person.getTitle(), conflicting_project.getReference())
-
   # Create the ticket
   support_request = person.Person_createTicketWithCausality(
     'Support Request',
     ticket_title,
     ticket_description,
+    ticket_type='service_module/slapos_crm_monitoring_project_conflicting_workgroup_assignment',
     causality=conflicting_project.getRelativeUrl(),
+    monitor_service=portal.service_module.slapos_crm_monitoring_project_conflicting_workgroup_assignment.getRelativeUrl()
   )
 
   if support_request is not None:
@@ -60,9 +61,6 @@ if conflicting_assignment_request_list:
       portal.service_module.slapos_crm_information.getRelativeUrl(),
       ticket_description,
       content_type='text/plain',
-      #notification_message=error_dict['notification_message_reference'],
-      #language=XXX,
-      #substitution_method_parameter_dict=error_dict
     )
     support_request.reindexObject(activate_kw=activate_kw)
     event.reindexObject(activate_kw=activate_kw)

@@ -28,19 +28,22 @@ def getTicketInfo(event, web_site):
       # we don't raise error so that others events are visible.
       return event.getTitle(), '', '', ''
 
+    resource_reference = ticket.getResourceReference() or ''
+    is_monitoring = resource_reference.startswith('CRMMON')
+
     if ticket.getSimulationState() == 'suspended':
       ticket_emoji = '❓'
     elif ticket.getSimulationState() in ['delivered', 'invalidated', 'cancelled', 'accepted', 'rejected']:
       ticket_emoji = ''
-    elif (ticket.getSimulationState() in ['submitted']) and (ticket.getResource('') != 'service_module/slapos_crm_monitoring'):
+    elif (ticket.getSimulationState() in ['submitted']) and not is_monitoring:
       # Display a bell for submitted ticket created by customers
       ticket_emoji = '🔔'
     else:
       ticket_emoji = '🚧'
     getTicket_memo[follow_up] = (
       ticket.getTitle(),
-      # Do not show monitoring resource, to reduce the text density
-      ticket.getResourceTranslatedTitle(checked_permission="View") or '' if (ticket.getResource('') != 'service_module/slapos_crm_monitoring') else '',
+      # Do not show the generic monitoring resource, but show specific ticket types
+      ticket.getResourceTranslatedTitle(checked_permission="View") or '' if resource_reference != 'CRMMON' else '',
       web_site.absolute_url() + "/#/" + ticket.getRelativeUrl(),
       ticket_emoji
     )

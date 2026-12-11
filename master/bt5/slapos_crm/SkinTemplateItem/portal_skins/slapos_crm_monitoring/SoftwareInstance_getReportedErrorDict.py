@@ -6,6 +6,7 @@ error_dict = {
         'instance_tree_title':context.getSpecialiseTitle(),
         'instance': context.getTitle(),
         'notification_message_reference': None,
+        'monitor_service': None,
         'last_contact': None,
         'since': None,
         'error_text': None,
@@ -26,6 +27,7 @@ if compute_partition is None:
   error_dict['notification_message_reference'] = 'slapos-crm-instance-tree-instance-allocation.notification'
   error_dict['message'] = "%s is not allocated." % context.getTitle()
   error_dict['ticket_description'] = error_dict['message']
+  error_dict['monitor_service'] = portal.service_module.slapos_crm_monitoring_instance_not_allocated.getRelativeUrl()
   return updateErrorDictWithError(error_dict)
 
 compute_node = compute_partition.getParentValue()
@@ -33,10 +35,10 @@ if compute_node.getPortalType() == "Compute Node" and \
      compute_node.getAllocationScope() == 'close/forever':
   # Closed compute_nodes like this might contains unremoved instances hanging there
   error_dict['notification_message_reference'] = 'slapos-crm-instance-tree-instance-on-close-computer.notification'
-  error_dict = updateErrorDictWithError(error_dict)
+  error_dict['monitor_service'] = portal.service_module.slapos_crm_monitoring_instance_on_closed_node.getRelativeUrl()
   error_dict['message'] = "%s is allocated on a Compute node that is closed forever." % context.getTitle()
   error_dict['ticket_description'] = error_dict['message']
-  return error_dict
+  return updateErrorDictWithError(error_dict)
 
 if ((compute_node.getPortalType() == "Compute Node") and
     (compute_node.getAllocationScope() == 'close/maintenance')):
@@ -49,10 +51,10 @@ if context.getPortalType() == 'Slave Instance' and compute_node.getPortalType() 
   if software_instance is None:
     # Slave instance is allocated but the software instance was already destroyed
     error_dict['notification_message_reference'] = 'slapos-crm-instance-tree-slave-on-destroyed-instance.notification'
-    error_dict = updateErrorDictWithError(error_dict)
+    error_dict['monitor_service'] = portal.service_module.slapos_crm_monitoring_instance_slave_on_destroyed_instance.getRelativeUrl()
     error_dict['message'] = "%s is allocated on a destroyed software instance (already removed)." % context.getTitle()
     error_dict['ticket_description'] = error_dict['message']
-    return error_dict
+    return updateErrorDictWithError(error_dict)
 
 
 sla_dict = context.getSlaXmlAsDict()
@@ -110,6 +112,7 @@ if instance_sla_error_list:
   # Slave instance is allocated but the software instance was already destroyed
   error_dict['notification_message_reference'] = 'slapos-crm-instance-tree-has-invalid-sla.notification'
   error_dict = updateErrorDictWithError(error_dict)
+  error_dict['monitor_service'] = portal.service_module.slapos_crm_monitoring_instance_invalid_sla.getRelativeUrl()
   error_text = ""
   for _e in instance_sla_error_list:
     error_text += "  * %s\n" % _e
@@ -148,6 +151,7 @@ if error_dict['error_text'].startswith('#error '):
     # Longer form for consistency.
     error_dict['message'] = "%s has error (%s, %s at %s)" % (
       context.getReference(), context.getTitle(), context.getUrlString(), compute_node.getReference())
+    error_dict['monitor_service'] = portal.service_module.slapos_crm_monitoring_instance_reporting_error.getRelativeUrl()
     return updateErrorDictWithError(error_dict)
 
 return error_dict

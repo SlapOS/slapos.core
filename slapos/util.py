@@ -63,10 +63,26 @@ except NameError:  # make pylint happy on python2...
   PermissionError = Exception
 
 
-if sys.version_info < (3, 12):
+if sys.version_info < (3, 0):
   import pkg_resources
   get_package_resource_bytes = pkg_resources.resource_string
   get_package_resource_filename = pkg_resources.resource_filename
+elif sys.version_info < (3, 12):
+  import importlib.util
+  def get_package_resource_filename(package_name, resource_filename):
+    # type: (str, str) -> str
+    # importlib.resources.files() rejects modules, but callers pass __name__
+    # of modules too, so resolve the directory of the package or module
+    spec = importlib.util.find_spec(package_name)
+    if spec.submodule_search_locations:
+      base_dir = list(spec.submodule_search_locations)[0]
+    else:
+      base_dir = os.path.dirname(spec.origin)
+    return os.path.join(base_dir, resource_filename)
+  def get_package_resource_bytes(package_name, resource_filename):
+    # type: (str, str) -> bytes
+    with open(get_package_resource_filename(package_name, resource_filename), 'rb') as f:
+      return f.read()
 else:
   import importlib.resources
   def get_package_resource_bytes(package_name, resource_filename):

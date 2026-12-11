@@ -29,7 +29,11 @@
 from Products.ERP5Type.Constraint import Constraint
 from lxml import etree
 from slapos import slap
-import pkg_resources
+import six
+if six.PY2:
+  import pkg_resources
+else:
+  from importlib.resources import files as importlib_files, as_file as importlib_as_file
 
 class SoftwareInstanceXmlValidationConstraint(Constraint):
   """
@@ -48,9 +52,14 @@ class SoftwareInstanceXmlValidationConstraint(Constraint):
     """
     error_list = []
     if self._checkConstraintCondition(obj):
-      xml_schema = etree.XMLSchema(
-            file=pkg_resources.resource_filename(
-              slap.__name__, 'doc/software_instance.xsd'))
+      if six.PY2:
+        xml_schema = etree.XMLSchema(
+              file=pkg_resources.resource_filename(
+                slap.__name__, 'doc/software_instance.xsd'))
+      else:
+        with importlib_as_file(
+            importlib_files(slap.__name__) / 'doc' / 'software_instance.xsd') as xsd_path:
+          xml_schema = etree.XMLSchema(file=str(xsd_path))
       try:
         tree = etree.fromstring(obj.getTextContent())
       except etree.XMLSyntaxError:

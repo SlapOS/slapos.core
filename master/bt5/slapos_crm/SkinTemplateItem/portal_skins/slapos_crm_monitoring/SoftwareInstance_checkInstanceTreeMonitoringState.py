@@ -32,6 +32,7 @@ for instance in software_instance_list:
       'Support Request',
       error_dict['ticket_title'],
       error_dict['ticket_description'],
+      monitor_service=error_dict['monitor_service'],
       causality=instance_tree.getRelativeUrl(),
       destination_decision=instance_tree.getDestinationSection()
     )

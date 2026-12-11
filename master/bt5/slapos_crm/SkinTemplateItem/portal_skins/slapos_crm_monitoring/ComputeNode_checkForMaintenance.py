@@ -40,6 +40,7 @@ support_request = project.Project_createTicketWithCausality(
   'Support Request',
   ticket_title,
   ticket_description,
+  monitor_service=portal.service_module.slapos_crm_monitoring_node_no_allocation_supply.getRelativeUrl(),
   causality=compute_node.getRelativeUrl(),
   destination_decision=project.getDestination()
 )

@@ -26,7 +26,10 @@
 ##############################################################################
 
 import six
-import pkg_resources
+if six.PY2:
+  import pkg_resources
+else:
+  from importlib.resources import files as importlib_files
 from lxml import etree
 from zLOG import LOG, INFO
 from Products.ERP5Type.Utils import str2bytes, unicode2str
@@ -55,10 +58,13 @@ def _validateXML(to_be_validated, xsd_model):
   return False
 
 def validateTioXMLAndExtractReference(tioxml):
-  compute_node_consumption_model = pkg_resources.resource_string(
-    'slapos.slap',
-    'doc/computer_consumption.xsd'
-  )
+  if six.PY2:
+    compute_node_consumption_model = pkg_resources.resource_string(
+      'slapos.slap', 'doc/computer_consumption.xsd')
+  else:
+    compute_node_consumption_model = (
+      importlib_files('slapos.slap') / 'doc' / 'computer_consumption.xsd'
+    ).read_bytes()
 
   _tioxml = str2bytes(tioxml)
   if _validateXML(_tioxml, compute_node_consumption_model):

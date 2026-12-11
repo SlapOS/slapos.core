@@ -27,7 +27,11 @@
 
 from lxml import etree
 from zExceptions import Unauthorized
-import pkg_resources
+import six
+if six.PY2:
+  import pkg_resources
+else:
+  from importlib.resources import files as importlib_files
 from io import BytesIO
 
 from DateTime import DateTime
@@ -38,9 +42,13 @@ def ComputerConsumptionTioXMLFile_parseXml(self, REQUEST=None):
   if REQUEST is not None:
     raise Unauthorized
 
-  compute_node_consumption_model = \
-    pkg_resources.resource_string(
+  if six.PY2:
+    compute_node_consumption_model = pkg_resources.resource_string(
       'slapos.slap', 'doc/computer_consumption.xsd')
+  else:
+    compute_node_consumption_model = (
+      importlib_files('slapos.slap') / 'doc' / 'computer_consumption.xsd'
+    ).read_bytes()
 
   # Validate against the xsd
   xsd_model = BytesIO(compute_node_consumption_model)

@@ -33,7 +33,11 @@ from erp5.component.test.testSlapOSERP5VirtualMasterScenario import \
 from DateTime import DateTime
 from erp5.component.module.DateUtils import addToDate
 from Products.ZSQLCatalog.SQLCatalog import SimpleQuery, NegatedQuery
-import pkg_resources
+import six
+if six.PY2:
+  import pkg_resources
+else:
+  from importlib.resources import files as importlib_files
 from Products.ERP5Type.Utils import str2bytes
 
 
@@ -603,10 +607,13 @@ class TestSlapOSLinkConsumptionToCustomerAlarm(TestSlapOSVirtualMasterScenarioMi
       'service_reference': consumption_service.getReference(),
       'service_title': consumption_service.getTitle()})
 
-    compute_node_consumption_model = \
-      pkg_resources.resource_string(
-        'slapos.slap',
-        'doc/computer_consumption.xsd')
+    if six.PY2:
+      compute_node_consumption_model = pkg_resources.resource_string(
+        'slapos.slap', 'doc/computer_consumption.xsd')
+    else:
+      compute_node_consumption_model = (
+        importlib_files('slapos.slap') / 'doc' / 'computer_consumption.xsd'
+      ).read_bytes()
 
     # Ensure what is written above is valid
     self.assertTrue(self.portal.portal_slap._validateXML(

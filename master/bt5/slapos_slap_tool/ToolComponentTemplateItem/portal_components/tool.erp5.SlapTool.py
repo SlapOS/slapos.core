@@ -76,7 +76,10 @@ except ImportError:
 
 from zLOG import LOG, INFO
 import six
-import pkg_resources
+if six.PY2:
+  import pkg_resources
+else:
+  from importlib.resources import files as importlib_files
 from DateTime import DateTime
 from zope.datetime import rfc1123_date
 class SoftwareInstanceNotReady(Exception):
@@ -639,10 +642,13 @@ class SlapTool(BaseTool):
     """
     Entry point to reporting usage of a compute_node.
     """
-    compute_node_consumption_model = \
-      pkg_resources.resource_string(
-        'slapos.slap',
-        'doc/computer_consumption.xsd')
+    if six.PY2:
+      compute_node_consumption_model = pkg_resources.resource_string(
+        'slapos.slap', 'doc/computer_consumption.xsd')
+    else:
+      compute_node_consumption_model = (
+        importlib_files('slapos.slap') / 'doc' / 'computer_consumption.xsd'
+      ).read_bytes()
 
     use_bytes = str2bytes(use_string)
     if self._validateXML(use_bytes, compute_node_consumption_model):

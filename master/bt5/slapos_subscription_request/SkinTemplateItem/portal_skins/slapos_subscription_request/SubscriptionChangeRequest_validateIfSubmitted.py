@@ -110,6 +110,11 @@ elif ((previous_causality_to_compare.getSpecialise() != subscription_change_requ
   identical_order_base_category_list.extend(['destination', 'destination_section', 'destination_decision',
                                              'source_section', 'price'])
 
+elif (previous_subscription_request is not None) and (previous_subscription_request.isDepositCheckNeeded() != subscription_change_request.isDepositCheckNeeded()):
+  # only skip the deposity check
+  edit_kw['deposit_check_needed'] = subscription_change_request.isDepositCheckNeeded()
+  identical_order_base_category_list.extend(['destination', 'destination_section', 'destination_decision',
+                                             'source_section', 'price', 'specialise'])
 
 else:
   return subscription_change_request.cancel(comment='Unsupported changes')

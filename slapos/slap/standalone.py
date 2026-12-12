@@ -749,7 +749,7 @@ class StandaloneSlapOS(object):
       '--cfg', self._slapos_config)
     self._logger.debug("Running %s", command)
     try:
-      output = subprocess.check_output(command, stderr=subprocess.STDOUT)
+      output = subprocess.check_output(command, stderr=subprocess.STDOUT, text=True)
       self._logger.info(output)
     except subprocess.CalledProcessError as e:
       self._logger.error(e.output)
@@ -916,6 +916,7 @@ class StandaloneSlapOS(object):
         return subprocess.check_call(
             command,
             shell=True,
+            text=True,
         )
       except subprocess.CalledProcessError as e:
         if e.returncode == SLAPGRID_PROMISE_FAIL:
@@ -985,6 +986,7 @@ class StandaloneSlapOS(object):
     output = subprocess.check_output(
         ['supervisord', '--configuration', self._supervisor_config],
         cwd=self._base_directory,
+        text=True,
     )
     self._logger.debug("Started new supervisor: %s", output)
 

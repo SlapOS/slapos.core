@@ -42,8 +42,7 @@ def getTicketInfo(event, web_site):
       ticket_emoji = '🚧'
     getTicket_memo[follow_up] = (
       ticket.getTitle(),
-      # Do not show the generic monitoring resource, but show specific ticket types
-      ticket.getResourceTranslatedTitle(checked_permission="View") or '' if resource_reference != 'CRMMON' else '',
+      ticket.getResourceTranslatedTitle(checked_permission="View")
       web_site.absolute_url() + "/#/" + ticket.getRelativeUrl(),
       ticket_emoji
     )

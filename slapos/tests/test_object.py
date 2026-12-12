@@ -395,7 +395,7 @@ class TestSoftwareNetworkCacheSlapObject(MasterMixin, unittest.TestCase):
     tmpdir = tempfile.mkdtemp()
     self.addCleanup(shutil.rmtree, tmpdir)
 
-    subprocess.check_call(('git', 'init'), cwd=tmpdir)
+    subprocess.check_call(('git', 'init', '--initial-branch', 'main'), cwd=tmpdir)
     profile_url = os.path.join(tmpdir, 'software.cfg')
     open(profile_url, 'w').close()
     subprocess.check_call(('git', 'add', 'software.cfg'), cwd=tmpdir)
@@ -416,7 +416,7 @@ class TestSoftwareNetworkCacheSlapObject(MasterMixin, unittest.TestCase):
         logger=logging.getLogger())
     software.install()
     with open(os.path.join(software.software_path, 'buildout.cfg')) as f:
-      self.assertIn("git revision: heads/master-0-g", f.read())
+      self.assertIn("git revision: heads/main-0-g", f.read())
 
 
 class TestSoftwareTimeout(MasterMixin, unittest.TestCase):

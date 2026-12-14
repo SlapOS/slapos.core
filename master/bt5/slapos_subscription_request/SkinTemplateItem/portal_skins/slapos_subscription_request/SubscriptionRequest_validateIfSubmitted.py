@@ -42,7 +42,8 @@ if (((subscription_request.getSourceProjectValue() is not None) and
   return markHistory(subscription_request,
                      'Virtual master subscription is not valid.')
 
-is_deposit_check_needed = True
+is_deposit_check_needed = subscription_request.isDepositCheckNeeded()
+
 subscription_change_request = subscription_request.getCausalityValue(portal_type='Subscription Change Request')
 if subscription_change_request is not None:
   previous_open_sale_order = subscription_change_request.getCausalityValue(portal_type='Open Sale Order')

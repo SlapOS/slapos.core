@@ -693,3 +693,53 @@ class TestSlapOSSubscriptionChangeRequestScenario(TestSlapOSSubscriptionChangeRe
 
     with PinnedDateTime(self, DateTime('2024/06/01')):
       self.checkERP5StateBeforeExit()
+
+  def test_subscription_change_request_skip_deposit_check_scenario(self):
+    self.portal.testromain()
+    currency, _, _, sale_person, _ = self.bootstrapVirtualMasterTest(is_virtual_master_accountable=True)
+    self.tic()
+
+    with PinnedDateTime(self, DateTime('2023/12/25')):
+      # lets join as slapos administrator, which will own few compute_nodes
+      owner_reference = 'owner-%s' % self.generateNewId()
+      owner_person = self.joinSlapOS(owner_reference)
+
+      # hooray, now it is time to create compute_nodes
+      self.login(sale_person.getUserId())
+
+      # create a default project
+      project = self.portal.restrictedTraverse(
+        self.addProject(person=owner_person, currency=currency)
+      )
+      self.tic()
+
+      subscription_request = self.portal.portal_catalog.getResultValue(
+        portal_type='Subscription Request',
+        aggregate__uid=project.getUid(),
+        simulation_state='submitted'
+      )
+
+      subscription_change_request = subscription_request.SubscriptionRequest_skipDepositCheck(None)
+      self.assertEqual(subscription_change_request.isDepositCheckNeeded(), False)
+      self.tic()
+
+      self.assertEqual(subscription_change_request.getSimulationState(), 'invalidated')
+      self.assertEqual(subscription_request.getSimulationState(), 'cancelled')
+      subscription_request2 = self.portal.portal_catalog.getResultValue(
+        portal_type='Subscription Request',
+        aggregate__uid=project.getUid(),
+        simulation_state='closed'
+      )
+      self.assertEqual(subscription_request2, None)
+
+    # Ensure no unexpected object has been created
+    # 2 assignment request
+    # 1 open sale order
+    # 2 assignment
+    # 1 sale trade condition
+    # 1 subscription change request
+    # 2 subscription request
+    self.assertRelatedObjectCount(project, 9)
+
+    with PinnedDateTime(self, DateTime('2023/12/26')):
+      self.checkERP5StateBeforeExit()

@@ -17,15 +17,6 @@ def storeWorkflowComment(document, comment):
   if last_workflow_item != comment:
     portal_workflow.doActionFor(document, action='edit_action', comment=comment)
 
-# Search an existing related open consumption order
-open_consumption_order_line_list = [x for x in portal.portal_catalog(
-  portal_type='Open Internal Order Line',
-  aggregate__uid=item.getUid(),
-  validation_state='validated',
-) if x.getValidationState() == 'validated']
-if open_consumption_order_line_list:
-  return
-
 #################################################################
 # Find matching Service
 service = None
@@ -41,6 +32,17 @@ else:
 
 if service is None:
   storeWorkflowComment(item, 'Can not find a matching Service to generate the Subscription Request')
+  return
+
+#################################################################
+# Search an existing related open consumption order
+open_consumption_order_line_list = [x for x in portal.portal_catalog(
+  portal_type='Open Internal Order Line',
+  aggregate__uid=item.getUid(),
+  validation_state='validated',
+  resource__uid=service.getUid(),
+) if x.getValidationState() == 'validated']
+if open_consumption_order_line_list:
   return
 
 #######################################################

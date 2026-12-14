@@ -287,13 +287,12 @@ class TestSlapOSVirtualMasterScenarioMixin(DefaultScenarioMixin):
     owner_person = self.joinSlapOS(owner_reference)
 
     self.login(sale_person.getUserId())
-    with PinnedDateTime(self, DateTime('2020/01/01')):
-      project = self.addDefaultProject(
-        is_accountable=True,
-        person=owner_person,
-        currency=currency
-      )
-      self.tic()
+    project = self.addDefaultProject(
+      is_accountable=True,
+      person=owner_person,
+      currency=currency
+    )
+    self.tic()
 
     return owner_person, currency, project, accountant_person
 

@@ -17,6 +17,10 @@ previous_period_date = start_date
 while hosting_subscription.getNextPeriodicalDate(previous_period_date) < next_period_date:
   previous_period_date = hosting_subscription.getNextPeriodicalDate(previous_period_date)
 
+# Specific case (only in test) to prevent division by 0
+if previous_period_date == next_period_date:
+  next_period_date = current_date
+
 if open_sale_order.getValidationState() == 'validated':
   unused_day_count = current_date - previous_period_date
 elif open_sale_order.getValidationState() == 'archived':

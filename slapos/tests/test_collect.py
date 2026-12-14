@@ -47,7 +47,6 @@ from slapos.cli.entry import SlapOSApp
 from six.moves.configparser import ConfigParser
 
 from lxml import etree as ElementTree
-import slapos.tests.data
 
 
 class FakeDatabase(object):
@@ -816,7 +815,7 @@ class TestJournal(unittest.TestCase):
 
 class TestConsumptionReportBase(unittest.TestCase):
 
-  base_path, = slapos.tests.data.__path__
+  base_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
   maxDiff = None
 
   def _get_file_content(self, f_path):

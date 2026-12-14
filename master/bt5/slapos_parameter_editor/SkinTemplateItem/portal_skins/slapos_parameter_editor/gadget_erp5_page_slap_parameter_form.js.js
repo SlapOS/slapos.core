@@ -279,7 +279,7 @@
           parameter_schema_url = gadget.element.querySelector('input.parameter_schema_url'),
           s_input = gadget.element.querySelector('input.slapos-serialisation-type'),
           selection_option_list = [],
-          lowest_index = 999,
+          lowest_index = Infinity,
           lowest_option_index,
           parameter_json_schema_url,
           parameter_dict = {},

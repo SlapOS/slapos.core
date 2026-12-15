@@ -32,7 +32,7 @@ support_request = project.Project_createTicketWithCausality(
 if support_request is not None:
   event = support_request.Ticket_createProjectEvent(
     ticket_title, 'outgoing', 'Web Message',
-    portal.service_module.slapos_crm_information.getRelativeUrl(),
+    support_request.getResource(portal.service_module.slapos_crm_information.getRelativeUrl()),
     ticket_description,
     content_type='text/plain',
   )

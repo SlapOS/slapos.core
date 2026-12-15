@@ -32,17 +32,17 @@ for instance in software_instance_list:
       'Support Request',
       error_dict['ticket_title'],
       error_dict['ticket_description'],
+      monitor_service=error_dict['monitor_service'],
       causality=instance_tree.getRelativeUrl(),
       destination_decision=instance_tree.getDestinationSection()
     )
     if support_request is not None:
       support_request.Ticket_createProjectEvent(
         error_dict['ticket_title'], 'outgoing', 'Web Message',
-        portal.service_module.slapos_crm_information.getRelativeUrl(),
+        support_request.getResource(portal.service_module.slapos_crm_information.getRelativeUrl()),
         text_content=error_dict['ticket_description'],
         content_type='text/plain',
         notification_message=error_dict['notification_message_reference'],
-        #language=XXX,
         substitution_method_parameter_dict=error_dict
       )
     return support_request

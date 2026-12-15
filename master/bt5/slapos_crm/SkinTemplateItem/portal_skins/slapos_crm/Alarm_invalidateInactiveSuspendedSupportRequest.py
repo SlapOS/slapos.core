@@ -4,10 +4,17 @@ from erp5.component.module.DateUtils import addToDate
 
 portal = context.getPortalObject()
 limit_date = addToDate(DateTime(), dict(month=-1))
+monitoring_service_uid_list = [
+  brain.uid
+  for brain in portal.portal_catalog(
+    portal_type='Service',
+    reference='CRMMON%',
+  )
+]
 portal.portal_catalog.searchAndActivate(
       portal_type="Support Request",
       simulation_state="suspended",
-      strict_resource_uid=NegatedQuery(Query(strict_resource_uid=portal.service_module.slapos_crm_monitoring.getUid())),
+      strict_resource_uid=NegatedQuery(Query(strict_resource_uid=monitoring_service_uid_list)),
       modification_date=SimpleQuery(
         modification_date=limit_date,
         comparison_operator="<",

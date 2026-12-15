@@ -46,7 +46,7 @@
         </item>
         <item>
             <key> <string>_params</string> </key>
-            <value> <string>portal_type, title, text_content, causality</string> </value>
+            <value> <string>portal_type, title, text_content, causality, monitor_service</string> </value>
         </item>
         <item>
             <key> <string>id</string> </key>

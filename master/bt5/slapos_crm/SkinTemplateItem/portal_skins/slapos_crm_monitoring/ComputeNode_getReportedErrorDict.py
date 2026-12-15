@@ -13,6 +13,7 @@ error_dict = {
         'ticket_title': None,
         'ticket_description': None,
         'notification_message_reference': None,
+        'monitor_service': None,
         'compute_node_title': compute_node_title,
         'compute_node_id': reference,
         'last_contact': None,
@@ -33,6 +34,7 @@ if d.get("no_data") == 1:
     "The Compute Node %s (%s)  has not contacted the server (No Contact Information)" % (
       compute_node_title, reference)
   error_dict['notification_message_reference'] = 'slapos-crm-compute_node_check_state.notification'
+  error_dict['monitor_service'] = portal.service_module.slapos_crm_monitoring_node_lost_contact.getRelativeUrl()
   error_dict['should_notify'] = True
   return error_dict
 
@@ -44,6 +46,7 @@ if (now - last_contact) > 0.01:
   error_dict['last_contact'] = last_contact
   error_dict['message'] = "Lost contact with %s since %s" % (reference, last_contact)
   error_dict['notification_message_reference'] = 'slapos-crm-compute_node_check_state.notification'
+  error_dict['monitor_service'] = portal.service_module.slapos_crm_monitoring_node_lost_contact.getRelativeUrl()
   error_dict['ticket_description'] = "The Compute Node %s (%s) has not contacted the server for more than 30 minutes" \
     "(last contact date: %s)" % (compute_node_title, reference, last_contact)
   return error_dict
@@ -53,6 +56,7 @@ if data_array:
   error_dict['last_contact'] = last_contact
   error_dict['should_notify'] = True
   error_dict['notification_message_reference'] = "slapos-crm-compute_node_check_modified_file.notification"
+  error_dict['monitor_service'] = portal.service_module.slapos_crm_monitoring_node_modified_file.getRelativeUrl()
   error_dict['ticket_title'] = "Compute Node %s has modified file" % reference
   error_dict['issue_document_reference'] = data_array.getReference()
   error_dict['message'] = "%s has modified file" % reference
@@ -77,6 +81,7 @@ if compareVersions(compute_node_version, minimal_slapos_version) < 0:
   error_dict['last_contact'] = last_contact
   error_dict['should_notify'] = True
   error_dict['notification_message_reference'] = "slapos-crm-compute_node_check_outdated_os.notification"
+  error_dict['monitor_service'] = portal.service_module.slapos_crm_monitoring_node_outdated_version.getRelativeUrl()
   error_dict['ticket_title'] = "Compute Node %s uses an outdated version." % reference
   error_dict['ticket_description'] = "The Compute Node %s (%s) uses an outdated slapos version:  %s (expected >= %s)" % (
     compute_node_title, reference, compute_node_version, minimal_slapos_version)
@@ -118,6 +123,7 @@ if compute_partition_uid_list:
 
     error_dict['should_notify'] = True
     error_dict['notification_message_reference'] = "slapos-crm-compute_node_check_stalled_instance_state.notification"
+    error_dict['monitor_service'] = portal.service_module.slapos_crm_monitoring_node_stalled_instance.getRelativeUrl()
     error_dict['ticket_title'] = "Compute Node %s has a stalled instance process" % reference
     error_dict['ticket_description'] = "The Compute Node %s (%s) didnt process its instances for more than 24 hours, last contact from the node: %s" % (
       compute_node_title, reference, last_contact)
@@ -141,6 +147,7 @@ for software_installation in portal.portal_catalog(
 
   error_dict['notification_message_reference'] = \
     'slapos-crm-compute_node_software_installation_state.notification'
+  error_dict['monitor_service'] = portal.service_module.slapos_crm_monitoring_node_software_installation.getRelativeUrl()
 
   # Error occur, we should notify
   access_status_text = si_dict.get('text')

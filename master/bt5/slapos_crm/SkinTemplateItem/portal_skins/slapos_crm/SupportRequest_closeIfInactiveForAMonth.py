@@ -7,7 +7,7 @@ portal = context.getPortalObject()
 if context.getSimulationState() != "suspended":
   return
 
-if context.getResource() == "service_module/slapos_crm_monitoring":
+if (context.getResourceReference() or '').startswith('CRMMON'):
   return
 
 limit_date = addToDate(DateTime(), dict(month=-1))

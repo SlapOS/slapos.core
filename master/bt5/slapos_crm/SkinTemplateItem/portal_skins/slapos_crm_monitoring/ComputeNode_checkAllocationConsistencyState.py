@@ -66,6 +66,7 @@ for non_consistent_node_relative_url in all_node_error_dict:
     ticket_portal_type,
     error_dict['ticket_title'],
     error_dict['ticket_description'],
+    monitor_service=portal.service_module.slapos_crm_monitoring_node_missing_allocation_supplies.getRelativeUrl(),
     causality=non_consistent_node.getRelativeUrl(),
     destination_decision=project.getDestination()
   )
@@ -73,11 +74,10 @@ for non_consistent_node_relative_url in all_node_error_dict:
   if support_request is not None:
     support_request.Ticket_createProjectEvent(
       error_dict['ticket_title'], 'outgoing', 'Web Message',
-      portal.service_module.slapos_crm_information.getRelativeUrl(),
+      support_request.getResource(portal.service_module.slapos_crm_information.getRelativeUrl()),
       text_content=error_dict['message'],
       content_type='text/plain',
       notification_message=error_dict['notification_message_reference'],
-      #language=XXX,
       substitution_method_parameter_dict=error_dict
     )
     ticket_list.append(support_request)

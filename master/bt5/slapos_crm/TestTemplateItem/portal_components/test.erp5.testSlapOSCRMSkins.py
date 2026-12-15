@@ -239,7 +239,8 @@ class TestProject_createTicketWithCausality(TestCRMSkinsMixin):
       title=title,
       text_content=text_content,
       causality=self.compute_node.getRelativeUrl(),
-      destination_decision=self.person.getRelativeUrl())
+      destination_decision=self.person.getRelativeUrl(),
+      monitor_service=self.portal.service_module.slapos_crm_monitoring.getRelativeUrl())
 
     self.assertNotEqual(ticket, None)
     self.assertEqual(ticket.getSimulationState(), 'submitted')
@@ -253,7 +254,8 @@ class TestProject_createTicketWithCausality(TestCRMSkinsMixin):
         title=title,
         text_content=text_content,
         causality=self.compute_node.getRelativeUrl(),
-        destination_decision=self.person.getRelativeUrl()))
+        destination_decision=self.person.getRelativeUrl(),
+        monitor_service=self.portal.service_module.slapos_crm_monitoring.getRelativeUrl()))
 
     self.assertEqual(None,
       self.project.Project_createTicketWithCausality(
@@ -261,7 +263,8 @@ class TestProject_createTicketWithCausality(TestCRMSkinsMixin):
         title="Some other title",
         text_content="Some other content",
         causality=self.compute_node.getRelativeUrl(),
-        destination_decision=self.person.getRelativeUrl()))
+        destination_decision=self.person.getRelativeUrl(),
+        monitor_service=self.portal.service_module.slapos_crm_monitoring.getRelativeUrl()))
 
     # Same tittle different causality
     ticket = self.project.Project_createTicketWithCausality(
@@ -269,7 +272,8 @@ class TestProject_createTicketWithCausality(TestCRMSkinsMixin):
       title=title,
       text_content=text_content,
       causality=self.start_requested_software_instance.getSpecialise(),
-      destination_decision=self.person.getRelativeUrl())
+      destination_decision=self.person.getRelativeUrl(),
+      monitor_service=self.portal.service_module.slapos_crm_monitoring.getRelativeUrl())
 
     self.assertNotEqual(ticket, None)
     self.assertEqual(ticket.getSimulationState(), 'submitted')
@@ -283,7 +287,8 @@ class TestProject_createTicketWithCausality(TestCRMSkinsMixin):
         title="Some other title",
         text_content="Some other content",
         causality=self.start_requested_software_instance.getSpecialise(),
-        destination_decision=self.person.getRelativeUrl()))
+        destination_decision=self.person.getRelativeUrl(),
+        monitor_service=self.portal.service_module.slapos_crm_monitoring.getRelativeUrl()))
 
 
 class TestTicket_createProjectEvent(TestCRMSkinsMixin):

@@ -1,6 +1,6 @@
 portal = context.getPortalObject()
 project = context
-monitor_service_uid = portal.service_module.slapos_crm_monitoring.getUid()
+monitor_service_uid = portal.restrictedTraverse(monitor_service).getUid()
 
 causality_value = portal.restrictedTraverse(causality)
 
@@ -15,7 +15,7 @@ if portal.portal_catalog.getResultValue(
 destination_decision_value = portal.restrictedTraverse(destination_decision)
 
 return destination_decision_value.Entity_createTicketFromTradeCondition(
-  portal.service_module.slapos_crm_monitoring.getRelativeUrl(),
+  monitor_service,
   title,
   text_content,
   portal_type=portal_type,

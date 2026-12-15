@@ -42,12 +42,9 @@ Please destroyed them, or request them from another parent instance.
   if support_request is not None:
     event = support_request.Ticket_createProjectEvent(
       ticket_title, 'outgoing', 'Web Message',
-      portal.service_module.slapos_crm_information.getRelativeUrl(),
+      support_request.getResource(portal.service_module.slapos_crm_information.getRelativeUrl()),
       ticket_description,
       content_type='text/plain',
-      #notification_message=error_dict['notification_message_reference'],
-      #language=XXX,
-      #substitution_method_parameter_dict=error_dict
     )
     support_request.reindexObject(activate_kw=activate_kw)
     event.reindexObject(activate_kw=activate_kw)

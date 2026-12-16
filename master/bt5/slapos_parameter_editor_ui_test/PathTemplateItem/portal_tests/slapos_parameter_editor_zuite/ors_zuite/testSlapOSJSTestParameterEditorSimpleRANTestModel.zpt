@@ -9,7 +9,8 @@
   <table cellpadding="1" cellspacing="1" border="1">
     <thead>
       <tr>
-        <td rowspan="1" colspan="3">Test Model Instance</td>
+        <td rowspan="1" colspan="3">Test Model Instance (expected failure)</td>
+	<!-- This should be fixed after tag 1.0.540 be released) -->
       </tr>
     </thead>
     <tbody tal:define="user_configuration python: context.ERP5Site_generateTestUserConfiguration();

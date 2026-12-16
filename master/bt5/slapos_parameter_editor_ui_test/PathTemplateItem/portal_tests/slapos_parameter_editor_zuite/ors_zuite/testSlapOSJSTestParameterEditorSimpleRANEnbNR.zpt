@@ -2,14 +2,14 @@
 
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <title>Test eNB/gNB | NR Cell (expected failure)</title>
+  <title>Test eNB/gNB | NR Cell</title>
 </head>
 
 <body>
   <table cellpadding="1" cellspacing="1" border="1">
     <thead>
       <tr>
-        <td rowspan="1" colspan="3">Test eNB/gNB with NR (5G) Cell Parameters (expected failure)</td>
+        <td rowspan="1" colspan="3">Test eNB/gNB with NR (5G) Cell Parameters</td>
       </tr>
     </thead>
     <tbody tal:define="user_configuration python: context.ERP5Site_generateTestUserConfiguration();
@@ -104,6 +104,10 @@
         <tal:block metal:use-macro="here/Zuite_SlapOSParameterCommonTemplate/macros/input_text" />
       </tal:block>
 
+      <tal:block tal:define="name python:'root[cell_id]'; value python: '0x01'">
+        <tal:block metal:use-macro="here/Zuite_SlapOSParameterCommonTemplate/macros/input_text" />
+      </tal:block>
+
       <tal:block tal:define="name python:'root[ssb_pos_bitmap]'; value python: '10000000'">
         <tal:block metal:use-macro="here/Zuite_SlapOSParameterCommonTemplate/macros/input_text" />
       </tal:block>
@@ -156,7 +160,7 @@
         <tal:block metal:use-macro="here/Zuite_SlapOSParameterCommonTemplate/macros/assert_input_text" />
       </tal:block>
 
-      <tal:block tal:define="parameter_hash string:26204a1448e3a4b88446298c651ff8ef">
+      <tal:block tal:define="parameter_hash string:64bbcb9778788231e34238e07c2125ba">
         <tal:block metal:use-macro="here/Zuite_SlapOSParameterCommonTemplate/macros/submit_dialog_and_assert_hash" />
       </tal:block>
     </tbody>

@@ -41,11 +41,43 @@
         <tal:block metal:use-macro="here/Zuite_SlapOSParameterCommonTemplate/macros/input_text" />
       </tal:block>
 
-      <tal:block tal:define="name python:'root[fixed_ips]'; value python: 'true'">
+      <tr>
+        <td colspan="3"><b>Expand PDN1</b></td>
+      </tr>
+      <tr>
+        <td>waitForElementPresent</td>
+        <td>//div[@data-schemapath='root.pdn1']/span/button[contains(@class, 'json-editor-btn-collapse')]</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>click</td>
+        <td>//div[@data-schemapath='root.pdn1']/span/button[contains(@class, 'json-editor-btn-collapse')]</td>
+        <td></td>
+      </tr>
+
+      <tr>
+        <td colspan="3"><b>Add one APN to PDN1 (apn_list is required, its default is not prefilled)</b></td>
+      </tr>
+      <tr>
+        <td>waitForElementPresent</td>
+        <td>//div[@data-schemapath='root.pdn1.apn_list']//button[contains(@class, 'json-editor-btn-add')]</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>click</td>
+        <td>//div[@data-schemapath='root.pdn1.apn_list']//button[contains(@class, 'json-editor-btn-add')]</td>
+        <td></td>
+      </tr>
+
+      <tal:block tal:define="name python:'root[pdn1][apn_list][0]'; value python: 'internet'">
+        <tal:block metal:use-macro="here/Zuite_SlapOSParameterCommonTemplate/macros/input_text" />
+      </tal:block>
+
+      <tal:block tal:define="name python:'root[pdn1][fixed_ips]'; value python: 'true'">
         <tal:block metal:use-macro="here/Zuite_SlapOSParameterCommonTemplate/macros/input_select" />
       </tal:block>
 
-      <tal:block tal:define="name python:'root[qci]'; value python: '9'">
+      <tal:block tal:define="name python:'root[pdn1][qci]'; value python: '9'">
         <tal:block metal:use-macro="here/Zuite_SlapOSParameterCommonTemplate/macros/input_text" />
       </tal:block>
 
@@ -109,7 +141,7 @@
         <tal:block metal:use-macro="here/Zuite_SlapOSParameterCommonTemplate/macros/assert_input_text" />
       </tal:block>
 
-      <tal:block tal:define="parameter_hash string:c7c720b9610a35b401f177276b61bac2">
+      <tal:block tal:define="parameter_hash string:f0cc3fe797a98201ca42fcbd16a9040a">
         <tal:block metal:use-macro="here/Zuite_SlapOSParameterCommonTemplate/macros/submit_dialog_and_assert_hash" />
       </tal:block>
     </tbody>

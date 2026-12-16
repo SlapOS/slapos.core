@@ -1,6 +1,13 @@
 Changes
 =======
 
+1.27.3 (2026-12-16)
+-------------------
+
+ * collect: fix db query with PyPy3
+ * standalone: fix command output sometimes logged as bytes
+ * tests: include test data in package
+
 1.27.2 (2026-12-07)
 -------------------
 

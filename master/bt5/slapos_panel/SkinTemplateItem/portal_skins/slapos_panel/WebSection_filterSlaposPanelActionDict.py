@@ -9,6 +9,10 @@ for action_category_name, action_list in action_dict.items():
       # hardcoding the 'view' action
       action['id'] = 'view'
       filtered_action_dict[action_category_name].append(action)
+    elif ('destroy' in action['id']) and ('slapos' in action['id']):
+      # Do not set inreversible actions into the left panel
+      # And keep them in the global Actions page
+      filtered_action_dict.setdefault("object_delete_action", []).append(action)
     elif (action['id'].startswith('slapos_panel_workflow_')):
       # Consider some actions as fake workflow actions
       # To separate them on the panel

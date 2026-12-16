@@ -211,6 +211,7 @@ def makeTestSlapOSCodingStyleTestCase(tested_business_template):
         'slapos_panel/AllocationSupply_invalidateComputeNodeList',
         'slapos_panel/AllocationSupply_switchPrivacy',
         'slapos_panel/AllocationSupply_validateAndSupplyComputeNodeList',
+        'slapos_panel/AssignmentRequest_suspendOnSlaposPanel',
         'slapos_panel/Base_addSlapOSSupportRequest',
         'slapos_panel/Base_getPaymentModeForCurrency',
         'slapos_panel/Base_validateRequestBodySize',

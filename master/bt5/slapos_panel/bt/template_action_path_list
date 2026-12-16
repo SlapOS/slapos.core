@@ -7,6 +7,7 @@ Allocation Supply | slapos_panel_workflow_fast_invalidate
 Allocation Supply | slapos_panel_workflow_validate_and_supply
 Assignment Request Module | slapos_panel_view
 Assignment Request | slapos_panel_view
+Assignment Request | slapos_panel_workflow_suspend_destroy
 Certificate Login | slapos_panel_view
 Certificate Login | slapos_panel_workflow_fast_invalidate
 Compute Node Module | slapos_panel_view

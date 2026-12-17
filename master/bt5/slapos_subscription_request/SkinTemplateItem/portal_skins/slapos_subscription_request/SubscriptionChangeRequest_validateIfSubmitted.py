@@ -79,7 +79,8 @@ is_owner_change_needed = False
 
 if previous_causality_to_compare.getDestination() != subscription_change_request.getDestination():
   # change instance tree owner
-  identical_order_base_category_list.extend(['source_section', 'price'])
+  identical_order_base_category_list.extend(['source_section'])
+  edit_kw['price'] = subscription_change_request.getPrice()
   edit_kw['destination'] = subscription_change_request.getDestination(None)
   edit_kw['destination_section'] = subscription_change_request.getDestinationSection()
   edit_kw['destination_decision'] = subscription_change_request.getDestinationDecision()
